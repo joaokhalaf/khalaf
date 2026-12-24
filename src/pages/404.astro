@@ -1,0 +1,30 @@
+---
+import Dog from '../components/Dog.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="pt" title="404 | João Khalaf" indexable={false}>
+  <main class="column lost">
+    <span class="dog"><Dog /></span>
+    <h1>404</h1>
+    <p>
+      Esta página não existe.{' '}<span lang="en">This page does not exist.</span>
+    </p>
+    <p class="links">
+      <a class="company" href="/">Ir para o início</a>
+      <a class="company" href="/en" lang="en" hreflang="en">Go to the home page</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    padding-top: 108px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+</style>

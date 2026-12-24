@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { LANGS, LOCALES, PROFILE, type Lang } from '../data/copy';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  indexable?: boolean;
+}
+
+const { lang, title, description, indexable = true } = Astro.props;
+const { site } = Astro;
+if (!site) throw new Error('Set `site` in astro.config.mjs');
+
+const absolute = (path: string) => new URL(path, site).href;
+const canonical = absolute(LOCALES[lang].path);
+---
+
+<!doctype html>
+<html lang={LOCALES[lang].hreflang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#fbfaf7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {
+      indexable ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          {LANGS.map((code) => (
+            <link rel="alternate" hreflang={LOCALES[code].hreflang} href={absolute(LOCALES[code].path)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={absolute(LOCALES.en.path)} />
+          <meta name="robots" content="max-image-preview:large" />
+          <meta property="og:type" content="profile" />
+          <meta property="og:site_name" content={PROFILE.name} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={LOCALES[lang].og} />
+          {LANGS.filter((code) => code !== lang).map((code) => (
+            <meta property="og:locale:alternate" content={LOCALES[code].og} />
+          ))}
+          <meta property="og:image" content={absolute('/og.png')} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={PROFILE.name} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:creator" content={PROFILE.twitter} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <slot name="head" />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-title" preload />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {
+        // Storage can be blocked. The light theme is the default.
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

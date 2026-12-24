@@ -1,0 +1,134 @@
+---
+import type { Copy } from '../data/copy';
+
+interface Props {
+  t: Copy;
+}
+
+const { t } = Astro.props;
+
+type Point = readonly [x: number, y: number];
+
+interface Pose {
+  name: 'standing' | 'halfway' | 'squatting';
+  neck: Point;
+  shoulder: Point;
+  hip: Point;
+  knee: Point;
+  elbow: Point;
+  hand: Point;
+  angle: { text: string; at: Point };
+}
+
+const ANKLE: Point = [300, 350];
+const TOE: Point = [332, 354];
+
+const POSES: Pose[] = [
+  {
+    name: 'standing',
+    neck: [300, 70],
+    shoulder: [300, 120],
+    hip: [300, 212],
+    knee: [306, 284],
+    elbow: [336, 150],
+    hand: [366, 124],
+    angle: { text: '168°', at: [330, 292] },
+  },
+  {
+    name: 'halfway',
+    neck: [318, 102],
+    shoulder: [305, 150],
+    hip: [270, 232],
+    knee: [326, 286],
+    elbow: [346, 176],
+    hand: [386, 166],
+    angle: { text: '112°', at: [350, 294] },
+  },
+  {
+    name: 'squatting',
+    neck: [342, 140],
+    shoulder: [318, 186],
+    hip: [248, 268],
+    knee: [336, 284],
+    elbow: [360, 208],
+    hand: [402, 204],
+    angle: { text: '78°', at: [360, 292] },
+  },
+];
+
+const bones = (p: Pose) =>
+  `M${p.neck}L${p.shoulder}L${p.hip}L${p.knee}L${ANKLE}L${TOE}M${p.shoulder}L${p.elbow}L${p.hand}`;
+
+const SETS = [
+  { reps: 12, width: 430 },
+  { reps: 12, width: 430 },
+  { reps: 10, width: 350 },
+  { reps: 8, width: 280 },
+];
+
+const PULSE =
+  'M0 330C40 330 50 250 90 250S140 330 180 330S230 250 270 250S320 330 360 330S410 250 450 250S500 330 540 330S580 260 600 254';
+---
+
+<svg viewBox="0 0 600 1176" aria-hidden="true" class="gym">
+  <text x="32" y="50" font-size="18" fill="#141414" font-weight="600">Periodic Gym</text>
+  <rect x="110" y="372" width="380" height="3" rx="1" fill="#cfc6b5"></rect>
+  {
+    POSES.map((pose) => (
+      <g class:list={['pose', pose.name]}>
+        <path
+          d={bones(pose)}
+          fill="none"
+          stroke="#141414"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx={pose.neck[0]} cy={pose.neck[1] - 6} r="22" fill="#efe9dd" stroke="#141414" stroke-width="7" />
+        {[pose.shoulder, pose.hip, ANKLE, TOE, pose.elbow, pose.hand].map(([cx, cy]) => (
+          <circle cx={cx} cy={cy} r="8" fill="#ff7020" />
+        ))}
+        <circle cx={pose.knee[0]} cy={pose.knee[1]} r="11" fill="#ff7020" />
+        <text x={pose.angle.at[0]} y={pose.angle.at[1]} font-size="24" fill="#141414" font-weight="600">
+          {pose.angle.text}
+        </text>
+      </g>
+    ))
+  }
+  <g transform="translate(0 392)">
+    <rect width="600" height="392" fill="#141414"></rect>
+    <text x="32" y="190" font-size="150" fill="#fff" font-weight="500" letter-spacing="-6">12</text>
+    <text x="214" y="190" font-size="22" fill="#a9a49b">{t.reps}</text>
+    <path d={PULSE} fill="none" stroke="#3a3935" stroke-width="4"></path>
+    <path class="pulse-line" pathLength="1" d={PULSE} fill="none" stroke="#ff7020" stroke-width="4"></path>
+  </g>
+  <g transform="translate(0 784)">
+    <text x="32" y="56" font-size="18" fill="#141414" font-weight="600">{t.sets}</text>
+    {
+      SETS.map(({ reps, width }, i) => {
+        const y = 106 + i * 68;
+        return (
+          <>
+            <text x="32" y={y + 16} font-size="20" fill="#6b655a">
+              {i + 1}
+            </text>
+            <rect x="70" y={y} width="430" height="20" rx="4" fill="#ddd5c5" />
+            <rect
+              class="set-bar"
+              style={`animation-delay: ${(-1 - i * 0.7).toFixed(1)}s`}
+              x="70"
+              y={y}
+              width={width}
+              height="20"
+              rx="4"
+              fill={i === SETS.length - 1 ? '#ff7020' : '#141414'}
+            />
+            <text x="566" y={y + 17} font-size="20" fill="#141414" text-anchor="end" font-weight="500">
+              {reps}
+            </text>
+          </>
+        );
+      })
+    }
+  </g>
+</svg>

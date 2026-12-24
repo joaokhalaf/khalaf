@@ -1,0 +1,30 @@
+---
+import { SITTING, framePath, type Frame } from '../scripts/dog';
+
+const COLORS = [
+  ['K', 'var(--ink)'],
+  ['W', 'var(--marking)'],
+  ['E', '#141414'],
+  ['H', '#fff'],
+  ['S', 'var(--orange)'],
+  ['P', 'var(--blush)'],
+] as const;
+
+const frames: { name: string; frame: Frame }[] = SITTING.map((frame, i) => ({
+  name: i === 0 ? 'tail-up' : 'tail-down',
+  frame,
+}));
+---
+
+<svg width="48" height="48" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+  {
+    frames.map(({ name, frame }) => (
+      <g class={name}>
+        {COLORS.map(([letter, fill]) => (
+          <path d={framePath(frame, letter)} fill={fill} />
+        ))}
+      </g>
+    ))
+  }
+  <path class="eyelids" d="M4 7h2v2h-2zM12 7h2v2h-2z" fill="var(--marking)"></path>
+</svg>
