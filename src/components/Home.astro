@@ -1,4 +1,5 @@
 ---
+import { EMPLOYER } from '../data/career';
 import { COPY, PROFILE, type Lang } from '../data/copy';
 import { CHECK, COPY_ICON } from '../data/icons';
 import { SECTIONS } from '../data/sections';
@@ -7,7 +8,7 @@ import { profilePage } from '../data/structured-data';
 import Base from '../layouts/Base.astro';
 import Accounts from './Accounts.astro';
 import ArrowLink from './ArrowLink.astro';
-import Company from './Company.astro';
+import Career from './Career.astro';
 import Dog from './Dog.astro';
 import Menu from './Menu.astro';
 import Pixels from './Pixels.astro';
@@ -23,10 +24,6 @@ const { site } = Astro;
 if (!site) throw new Error('Set `site` in astro.config.mjs');
 
 const t = COPY[lang];
-const jobs = [
-  { which: 'current', when: t.now },
-  { which: 'previous', when: t.before },
-] as const;
 ---
 
 <Base lang={lang} title={t.title} description={t.description} intro>
@@ -68,7 +65,7 @@ const jobs = [
     ></canvas>
   </header>
 
-  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges [scrollbar-width:none] wait:animate-hold">
+  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges transition-opacity duration-300 [scrollbar-width:none] wait:animate-hold fan-open:opacity-15">
     {SECTIONS.map(({ id, tab, season, project }) => (
       <section
         class="relative flex min-h-full snap-start snap-always flex-col justify-center pt-[calc(var(--strip)+26px)] pb-(--foot) [view-timeline:--panel_block]"
@@ -90,7 +87,7 @@ const jobs = [
                 </a>
               </div>
               <p class="mt-[3px] text-[0.8125rem]/[1.7] text-muted tabular-nums">
-                <Seal name="pin" class="-top-[1.5px] mr-1.5 ml-0.5" />
+                <Seal name="pin" class="-top-[1.5px] mr-1.5 ml-0.5 size-4" />
                 {t.place}
                 <span data-clock hidden>
                   {' · '}
@@ -98,22 +95,20 @@ const jobs = [
                 </span>
               </p>
               <p class="mt-[30px]">
-                {t.roleAt} <Company which="current" inline />. {t.pitch}
+                {t.roleAt}{' '}
+                <span class="group ml-0.5 whitespace-nowrap">
+                  <Seal name={EMPLOYER.seal} />
+                  <a href={EMPLOYER.href}>{EMPLOYER.name}</a>
+                </span>
+                . {t.pitch}
               </p>
               <Accounts />
             </>
           )}
           {tab === 'trabalho' && (
             <>
-              <ul class="grid gap-y-3.5">
-                {jobs.map(({ which, when }) => (
-                  <li class="flex justify-between gap-5">
-                    <Company which={which} />
-                    <span class="text-[0.8125rem]/[1.7] text-muted">{when}</span>
-                  </li>
-                ))}
-              </ul>
-              <p class="mt-[29px] text-[0.8125rem]/[1.7] font-medium">
+              <Career lang={lang} />
+              <p class="mt-7 pl-[34px] text-[0.8125rem]/[1.7] font-medium">
                 <ArrowLink href={PROFILE.linkedin}>{t.more}</ArrowLink>
               </p>
             </>

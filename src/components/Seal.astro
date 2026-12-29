@@ -4,18 +4,18 @@ import { SEALS, type SealName } from '../data/seals';
 
 interface Props {
   name: SealName;
-  /** Space around the seal and its distance from the baseline. */
+  /** Size, space around the seal and distance from the baseline. */
   class?: string;
 }
 
-const { name, class: spacing = 'mr-1.5 -top-[1.5px]' } = Astro.props;
+const { name, class: spacing = 'size-4 mr-1.5 -top-[1.5px]' } = Astro.props;
 const drawing = name === 'metodo12p' ? null : SEALS[name];
-const size = drawing && 'small' in drawing ? 'size-2.5' : 'size-full';
+const size = drawing && 'small' in drawing ? 'size-5/8' : 'size-full';
 ---
 
 <span
   class:list={[
-    'relative inline-grid size-4 shrink-0 place-items-center overflow-hidden rounded bg-card align-middle text-ink shadow-seal transition-transform duration-250 ease-spring group-hover:-translate-y-px group-hover:-rotate-6',
+    'relative inline-grid shrink-0 place-items-center overflow-hidden rounded bg-card align-middle text-ink shadow-seal transition-transform duration-250 ease-spring group-hover:-translate-y-px group-hover:-rotate-6',
     spacing,
   ]}
   aria-hidden="true"

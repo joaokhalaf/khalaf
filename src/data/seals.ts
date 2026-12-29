@@ -29,6 +29,27 @@ export const SEALS = {
     box: 20,
     body: `<path fill="#fff" d="M0 0h20v20H0z"/>${crisp('translate(3 3) scale(1.4)', pixelPaths(['.......XX.', '....XXXXX.', '..XX..XXX.', '.XX..XXXX.', '.X..XXXX..', '.X.XXXXX..', '.XXXXXX...', '.XXXXX....', 'XX........', 'X.........'], { X: '#3f8f4a' }))}`,
   },
+  fatec: {
+    box: 20,
+    body: `<path fill="#fff" d="M0 0h20v20H0z"/>${crisp(
+      'translate(2 4)',
+      pixelPaths(
+        [
+          '.......XX.......',
+          '.....XXXXXX.....',
+          '...XXXXXXXXXX...',
+          '.XXXXXXXXXXXXXX.',
+          '...XXXXXXXXXX.X.',
+          '...o.XXXXXX.o.X.',
+          '...ooo.XX.ooo.X.',
+          '...oooooooooo.X.',
+          '...oooooooooo...',
+          '.....oooooo.....',
+        ],
+        { X: '#b4232a', o: '#7d161c' },
+      ),
+    )}`,
+  },
   gym: {
     box: 100,
     body: '<path fill="#ff6a00" d="M0 0h100v100H0z"/><path fill="#0e0e10" fill-rule="evenodd" transform="translate(-2 0)" d="M28 24a4 4 0 0 1 4-4h19c15 0 25 8 25 22S66 64 51 64h-9v12a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V24Zm14 9v18h9c7 0 11-3 11-9s-4-9-11-9h-9Z"/>',

@@ -32,15 +32,6 @@ export const PROFILE = {
   ],
 } as const;
 
-export const COMPANIES = {
-  current: { name: 'Método 12P', seal: 'metodo12p', href: 'https://metodo12p.com.br/' },
-  previous: {
-    name: 'Fitofórmula',
-    seal: 'fitoformula',
-    href: 'https://www.linkedin.com/company/fitoformula/',
-  },
-} as const;
-
 const pt = {
   title: 'João Khalaf | Desenvolvedor full-stack',
   description:
@@ -50,8 +41,6 @@ const pt = {
   pitch: 'Faço sites e apps do começo ao fim.',
   place: 'Brasil',
   open: 'Aberto a freelas',
-  now: 'hoje',
-  before: 'antes',
   more: 'Mais no LinkedIn',
   contact: 'Entre em contato',
   copyEmail: 'Copiar e-mail',
@@ -79,8 +68,6 @@ const en: Copy = {
   pitch: 'I build sites and apps from start to finish.',
   place: 'Brazil',
   open: 'Open to freelance',
-  now: 'now',
-  before: 'before',
   more: 'More on LinkedIn',
   contact: 'Get in touch',
   copyEmail: 'Copy email',

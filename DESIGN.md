@@ -3,7 +3,7 @@
 > Se este arquivo e o código discordarem, vale o código até a decisão do dono. Registre o conflito em Perguntas em aberto.
 
 ## Product
-Site pessoal para mostrar o trabalho e atrair freelas. Clientes, tech leads e recrutadores precisam entender rápido o que ele faz, ver projetos pessoais e entrar em contato. Trabalho atual: Método 12P. A Fitofórmula aparece como experiência anterior. Apresentação: desenvolvedor full-stack, sem foco em frontend. A faculdade não aparece.
+Site pessoal para mostrar o trabalho e atrair freelas. Clientes, tech leads e recrutadores precisam entender rápido o que ele faz, ver projetos pessoais e entrar em contato. Trabalho atual: Método 12P. A Fitofórmula aparece como experiência anterior. Apresentação: desenvolvedor full-stack, sem foco em frontend. Formação: Fatec Rubens Lara, Sistemas para Internet.
 
 ## Audience and voice
 Brasil e exterior, em português e inglês, com troca de idioma. Primeira pessoa, frases curtas (assumed).
@@ -85,8 +85,9 @@ Celular e computador, WCAG AA, `prefers-reduced-motion` respeitado (assumed). Te
 - 2026-12-29 — O selo fica "Aberto a freelas" e nada no site fala em procurar vaga — escolha do dono: ele está empregado, e "disponível" pegaria mal. Vale também para a descrição e os metadados do site em Astro, que hoje dizem "Aberto a vagas e freelas".
 - 2026-12-29 — Telas dos projetos maiores, fora do padrão da coluna — pedido do dono. Escolhas (assumed): a fileira passa da coluna para os dois lados (até 1120px; 972px em 1440×900), como na Arete, e o nome segue na coluna.
 - 2026-12-29 — A42 portada para o site em Astro, com Tailwind no lugar do CSS próprio (dono). Escolhas (assumed): cada idioma continua em sua página, e trocar de idioma mantém a seção; a abertura toca uma vez por visita; a imagem de compartilhamento passa a ser a cidade com o nome.
+- 2026-12-29 — Trabalho vira linha do tempo com função, período e uma frase por emprego, e a Fatec volta ao site — pedido do dono; substitui "a faculdade não aparece" e o trabalho só com as empresas. Datas e funções vêm do currículo; a Fitofórmula junta estágio e cargo num item só (assumed).
+- 2026-12-29 — Leque de projetos maior — pedido do dono ("bem pequeno"). Escolhas (assumed): cartões de 168px em arco na largura da coluna; o cartão sob o mouse sobe e mostra o nome, os vizinhos abrem espaço e o conteúdo atrás se apaga.
 
 ## Open questions
-- Datas de entrada na Método 12P e na Fitofórmula (hoje as telas dizem "hoje" e "antes").
 - Periodic Gym: falta o link público do app.
 - Currículo em PDF para baixar? O arquivo atual mostra o telefone.

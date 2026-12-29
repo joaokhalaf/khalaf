@@ -1,4 +1,5 @@
-import { COMPANIES, COPY, LOCALES, PROFILE, type Lang } from './copy';
+import { EMPLOYER, SCHOOL } from './career';
+import { COPY, LOCALES, PROFILE, type Lang } from './copy';
 import { PROJECTS } from './projects';
 
 export function profilePage(lang: Lang, site: URL) {
@@ -21,8 +22,9 @@ export function profilePage(lang: Lang, site: URL) {
       url: site.href,
       email: `mailto:${PROFILE.email}`,
       jobTitle: t.role,
-      description: `${t.roleAt} ${COMPANIES.current.name}. ${t.pitch}`,
-      worksFor: { '@type': 'Organization', name: COMPANIES.current.name, url: COMPANIES.current.href },
+      description: `${t.roleAt} ${EMPLOYER.name}. ${t.pitch}`,
+      worksFor: { '@type': 'Organization', name: EMPLOYER.name, url: EMPLOYER.href },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: SCHOOL.name, url: SCHOOL.href },
       knowsAbout: PROFILE.skills,
       knowsLanguage: ['pt-BR', 'en'],
       sameAs: PROFILE.accounts.map((account) => account.href),

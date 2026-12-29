@@ -167,7 +167,7 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
     mark();
     slide();
     const projects = find('[data-tab-link="projetos"]');
-    fan.style.left = `${projects.offsetLeft + projects.offsetWidth / 2}px`;
+    fan.style.setProperty('--tab', `${projects.offsetLeft + (projects.offsetWidth - fan.offsetWidth) / 2}px`);
   };
   document.fonts.ready.then(layout);
 

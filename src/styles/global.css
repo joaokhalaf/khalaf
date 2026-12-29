@@ -7,7 +7,7 @@
 @custom-variant enter (&:where(.enter *));
 @custom-variant fan-open {
   @media (hover: hover) and (width >= 40rem) {
-    nav:not(:has([data-tab-link='projetos'][aria-current])):has(
+    body:not(:has([data-tab-link='projetos'][aria-current])):has(
         [data-tab-link='projetos']:hover,
         [data-fan]:hover
       )
@@ -179,6 +179,28 @@
   52% {
     opacity: 1;
     filter: none;
+  }
+}
+
+/* Draws a line downwards as the section arrives. */
+@utility draw-down {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      transform-origin: top;
+      animation: draw linear both;
+      animation-timeline: --panel;
+    }
+  }
+}
+
+@keyframes draw {
+  0%,
+  25% {
+    scale: 1 0;
+  }
+  50%,
+  100% {
+    scale: 1 1;
   }
 }
 

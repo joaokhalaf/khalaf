@@ -3,6 +3,7 @@ import { LOCALES, type Copy, type Lang, type Tab } from '../data/copy';
 import { MOON, SUN } from '../data/icons';
 import { SECTIONS } from '../data/sections';
 import Pixels from './Pixels.astro';
+import Seal from './Seal.astro';
 
 interface Props {
   lang: Lang;
@@ -14,10 +15,11 @@ const other: Lang = lang === 'pt' ? 'en' : 'pt';
 const tabs = Object.entries(t.tabs) as [Tab, string][];
 const cards = SECTIONS.flatMap(({ id, project }) => {
   const shot = project?.shots.find(({ device }) => device === 'desk') ?? project?.shots[1];
-  return shot ? [{ id, image: shot.image }] : [];
+  return project && shot ? [{ id, image: shot.image, name: project.name, seal: project.id }] : [];
 }).map((card, i, all) => {
   const fromCenter = i - (all.length - 1) / 2;
-  return { ...card, style: `--x: ${fromCenter * 52}px; --r: ${fromCenter * 6}deg; --d: ${i * 30}ms` };
+  const arc = `--x: ${fromCenter * 108}px; --y: ${fromCenter ** 2 * 4}px; --r: ${fromCenter * 3}deg`;
+  return { ...card, style: `${arc}; --d: ${60 + i * 30}ms` };
 });
 const tool =
   'relative grid h-[26px] min-w-[26px] place-items-center font-normal text-muted no-underline transition-colors duration-200 before:absolute before:-inset-2 hover:text-ink';
@@ -38,26 +40,32 @@ const tool =
     </a>
   ))}
   <div
-    class="invisible absolute bottom-[62px] size-0 transition-[visibility] delay-300 duration-0 before:absolute before:-bottom-[30px] before:-left-[140px] before:h-10 before:w-[280px] fan-open:visible fan-open:delay-0"
+    class="invisible absolute inset-x-0 bottom-[50px] h-[160px] transition-[visibility] delay-300 duration-0 fan-open:visible fan-open:delay-0"
     data-fan
     aria-hidden="true"
   >
-    {cards.map(({ id, image, style }) => (
+    {cards.map(({ id, image, name, seal, style }) => (
       <a
-        class="absolute bottom-0 -left-9 h-[50px] w-[72px] origin-[50%_130%] translate-y-[46px] scale-40 overflow-hidden rounded-lg bg-frame px-[3px] pt-[3px] opacity-0 shadow-card transition-[translate,rotate,scale,opacity] duration-280 ease-in nth-3:z-1 hover:z-2 hover:shadow-card-active fan-open:translate-x-(--x) fan-open:translate-y-0 fan-open:rotate-(--r) fan-open:scale-100 fan-open:opacity-100 fan-open:delay-(--d) fan-open:duration-550 fan-open:ease-[cubic-bezier(0.3,1.6,0.5,1)]"
+        class="group absolute bottom-9 left-1/2 -ml-[84px] h-[105px] w-[168px] translate-x-(--tab) translate-y-20 scale-25 opacity-0 transition-[translate,rotate,scale,opacity] duration-280 ease-in hover:z-1 fan-open:translate-x-(--x) fan-open:translate-y-(--y) fan-open:rotate-(--r) fan-open:scale-100 fan-open:opacity-100 fan-open:delay-(--d) fan-open:duration-500 fan-open:ease-[cubic-bezier(0.2,1.25,0.35,1)]"
         href={`#${id}`}
         style={style}
         tabindex="-1"
       >
-        <img
-          class="size-full rounded-t-[5px] object-cover object-top"
-          src={image.src}
-          width={image.width}
-          height={image.height}
-          alt=""
-          loading="lazy"
-          draggable="false"
-        />
+        <span class="relative block size-full transition-[translate,rotate,scale] duration-300 ease-[cubic-bezier(0.2,1.25,0.35,1)] group-hover:-translate-y-2 group-hover:scale-108 group-hover:-rotate-(--r) [a:has(~a:hover)>&]:-translate-x-5 [a:hover~a>&]:translate-x-5">
+          <img
+            class="size-full rounded-xl border-3 border-frame bg-frame object-cover object-top shadow-card transition-shadow duration-300 group-hover:shadow-card-active"
+            src={image.src}
+            width={image.width}
+            height={image.height}
+            alt=""
+            loading="lazy"
+            draggable="false"
+          />
+          <span class="absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 translate-y-1.5 items-center text-xs/5 font-medium whitespace-nowrap text-ink opacity-0 transition-[translate,opacity] duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+            <Seal name={seal} class="mr-1.5 size-3.5" />
+            {name}
+          </span>
+        </span>
       </a>
     ))}
   </div>
