@@ -1,0 +1,22 @@
+---
+import { DOG, DOG_PALETTE, type Pose } from '../data/sprites';
+import Pixels from './Pixels.astro';
+
+interface Props {
+  /** Every pose is drawn by default, for the script to switch between them. */
+  only?: Pose;
+}
+
+const { only } = Astro.props;
+const views = only ? DOG.filter(({ pose }) => pose === only) : DOG;
+---
+
+{views.map(({ pose, rows }) => (
+  <span
+    class="absolute bottom-0 left-1/2 -translate-x-1/2"
+    data-pose={pose}
+    hidden={!only && pose !== 'sleep'}
+  >
+    <Pixels rows={rows} palette={DOG_PALETTE} scale={1} />
+  </span>
+))}

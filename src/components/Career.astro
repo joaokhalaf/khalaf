@@ -1,0 +1,27 @@
+---
+import { CAREER } from '../data/career';
+import type { Lang } from '../data/copy';
+import Seal from './Seal.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<ol class="grid gap-6">
+  {CAREER.map(({ name, seal, href, period, role, note }) => (
+    <li class="group relative grid grid-cols-[20px_1fr_auto] gap-x-3.5 not-last:after:absolute not-last:after:top-[27px] not-last:after:-bottom-[21px] not-last:after:left-[9.5px] not-last:after:w-px not-last:after:draw-down not-last:after:bg-line">
+      <Seal name={seal} class="mt-0.5 size-5" />
+      <h2 class="text-sm/[1.7]">
+        <a class="font-semibold" href={href}>
+          {name}
+        </a>
+      </h2>
+      <span class="text-[0.8125rem]/[1.85] text-muted tabular-nums">{period[lang]}</span>
+      <p class="col-span-2 col-start-2">{role[lang]}</p>
+      {note && <p class="col-span-2 col-start-2 text-[0.8125rem]/[1.6] text-muted">{note[lang]}</p>}
+    </li>
+  ))}
+</ol>

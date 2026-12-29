@@ -1,0 +1,163 @@
+---
+import { EMPLOYER } from '../data/career';
+import { COPY, PROFILE, type Lang } from '../data/copy';
+import { CHECK, COPY_ICON } from '../data/icons';
+import { SECTIONS } from '../data/sections';
+import { BALL, BALL_PALETTE, HEART, HEART_PALETTE } from '../data/sprites';
+import { profilePage } from '../data/structured-data';
+import Base from '../layouts/Base.astro';
+import Accounts from './Accounts.astro';
+import ArrowLink from './ArrowLink.astro';
+import Career from './Career.astro';
+import Dog from './Dog.astro';
+import Menu from './Menu.astro';
+import Pixels from './Pixels.astro';
+import ProjectPanel from './ProjectPanel.astro';
+import Seal from './Seal.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { site } = Astro;
+if (!site) throw new Error('Set `site` in astro.config.mjs');
+
+const t = COPY[lang];
+---
+
+<Base lang={lang} title={t.title} description={t.description} intro>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(profilePage(lang, site)).replaceAll('<', '\\u003c')}
+  />
+  <header class="pointer-events-none absolute inset-x-0 top-0 z-30 h-(--strip)" data-world>
+    <canvas class="absolute top-0 left-0 pixelated" data-painting aria-hidden="true"></canvas>
+    <div class="absolute inset-0 [--rise:0px] wait:animate-hold enter:animate-rise enter:[animation-duration:1s] no-js:hidden">
+      <button
+        type="button"
+        class="pointer-events-auto absolute top-0 left-0 -mt-[26px] -ml-[26px] h-[26px] w-[52px] touch-none select-none [-webkit-touch-callout:none] before:absolute before:-inset-x-1.5 before:-top-3 before:-bottom-2"
+        data-dog
+        aria-label={t.petDog}
+      >
+        <Dog />
+      </button>
+      <button
+        type="button"
+        class="pointer-events-auto absolute top-0 left-0 -mt-[5px] -ml-[5px] size-2.5 cursor-grab touch-none select-none [-webkit-touch-callout:none] before:absolute before:-inset-3.5 before:rounded-full active:cursor-grabbing"
+        data-ball
+        aria-label={t.throwBall}
+      >
+        <Pixels rows={BALL} palette={BALL_PALETTE} scale={1} />
+      </button>
+      <template data-heart>
+        <i class="absolute top-0 left-0 -mt-1 -ml-1">
+          <Pixels rows={HEART} palette={HEART_PALETTE} scale={1} />
+        </i>
+      </template>
+    </div>
+    <canvas
+      class="absolute top-0 pixelated transition-opacity duration-2000 wait:opacity-0 enter:opacity-0"
+      data-air
+      aria-hidden="true"
+    ></canvas>
+  </header>
+
+  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges transition-opacity duration-600 [scrollbar-width:none] wait:animate-hold fan-open:opacity-15">
+    {SECTIONS.map(({ id, tab, season, project }) => (
+      <section
+        class="relative flex min-h-full snap-start snap-always flex-col justify-center pt-[calc(var(--strip)+26px)] pb-(--foot) [view-timeline:--panel_block]"
+        id={id}
+        data-tab={tab}
+        data-season={season}
+        aria-label={project?.name ?? t.tabs[tab]}
+      >
+        <div class:list={['stagger mx-auto w-(--col)', project ? 'flex flex-col gap-5' : 'cross-fade']}>
+          {tab === 'inicio' && (
+            <>
+              <div class="flex items-center gap-3">
+                <h1 class="text-sm/6 font-semibold text-ink">{PROFILE.name}</h1>
+                <a
+                  class="relative inline-flex items-center gap-1.5 rounded-full bg-open-dot/13 pr-[9px] pl-2 text-xs/[22px] font-medium text-open no-underline transition-colors duration-200 before:size-1.5 before:rounded-full before:bg-open-dot after:absolute after:-inset-x-2 after:-inset-y-[9px] hover:bg-open-dot/22 motion-safe:before:animate-beat"
+                  href="#contato"
+                >
+                  {t.open}
+                </a>
+              </div>
+              <p class="mt-[3px] text-[0.8125rem]/[1.7] text-muted tabular-nums">
+                <Seal name="pin" class="-top-[1.5px] mr-1.5 ml-0.5 size-4" />
+                {t.place}
+                <span data-clock hidden>
+                  {' · '}
+                  <time />
+                </span>
+              </p>
+              <p class="mt-[30px]">
+                {t.roleAt}{' '}
+                <span class="group ml-0.5 whitespace-nowrap">
+                  <Seal name={EMPLOYER.seal} />
+                  <a href={EMPLOYER.href}>{EMPLOYER.name}</a>
+                </span>
+                . {t.pitch}
+              </p>
+              <Accounts />
+            </>
+          )}
+          {tab === 'trabalho' && (
+            <>
+              <Career lang={lang} />
+              <p class="mt-7 pl-[34px] text-[0.8125rem]/[1.7] font-medium">
+                <ArrowLink href={PROFILE.linkedin}>{t.more}</ArrowLink>
+              </p>
+            </>
+          )}
+          {project && <ProjectPanel project={project} t={t} />}
+          {tab === 'contato' && (
+            <>
+              <h2 class="text-sm/[1.65] text-muted">{t.contact}</h2>
+              <p class="mt-1">
+                <button
+                  type="button"
+                  class="group/mail relative inline-flex items-center gap-3 text-sm/[1.7] font-medium text-ink underline decoration-line decoration-1 underline-offset-5 transition-[text-decoration-color] duration-200 before:absolute before:-inset-x-2.5 before:-inset-y-2 hover:decoration-accent"
+                  title={t.copyEmail}
+                  data-copy={PROFILE.email}
+                  data-copied={t.copied}
+                >
+                  <span class="grid *:col-start-1 *:row-start-1 *:justify-self-start *:whitespace-nowrap">
+                    <span
+                      class="transition-[clip-path] duration-350 ease-wave [clip-path:inset(-4px_0_-8px_0)] group-data-done/mail:duration-600 group-data-done/mail:[clip-path:inset(-4px_0_-8px_100%)]"
+                      data-copy-value
+                    >
+                      {PROFILE.email}
+                    </span>
+                    <span
+                      class="w-full wave text-left transition-[clip-path] duration-350 ease-wave [clip-path:inset(-4px_100%_-8px_0)] group-data-done/mail:bg-left group-data-done/mail:transition-[clip-path,background-position] group-data-done/mail:duration-[600ms,1100ms] group-data-done/mail:[clip-path:inset(-4px_0_-8px_0)]"
+                      aria-hidden="true"
+                    >
+                      {t.copied}
+                    </span>
+                  </span>
+                  <Pixels
+                    rows={COPY_ICON}
+                    class="shrink-0 text-muted transition-colors duration-200 group-hover/mail:text-accent group-data-done/mail:hidden"
+                  />
+                  <Pixels rows={CHECK} class="hidden shrink-0 text-accent group-data-done/mail:block" />
+                </button>
+              </p>
+              <Accounts />
+            </>
+          )}
+        </div>
+      </section>
+    ))}
+  </main>
+
+  <Menu lang={lang} t={t} />
+  <span class="sr-only" role="status" data-status></span>
+</Base>
+
+<script>
+  import '../scripts/main';
+</script>

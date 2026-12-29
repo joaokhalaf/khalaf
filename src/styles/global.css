@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant no-js (&:where(:root:not(.js) *));
+/* The opening: `wait` until it can start, `enter` while it plays. */
+@custom-variant wait (&:where(.wait *));
+@custom-variant enter (&:where(.enter *));
+@custom-variant fan-open {
+  @media (hover: hover) and (width >= 40rem) {
+    body:not(:has([data-tab-link='projetos'][aria-current])):has(
+        [data-tab-link='projetos']:hover,
+        [data-fan]:hover
+      )
+      & {
+      @slot;
+    }
+  }
+}
+
+/* The script changes most colors with the season. These are the ones of spring. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #fcfbfa;
+  --color-card: #fff;
+  --color-frame: #fefdfd;
+  --color-ink: #1c1a1c;
+  --color-body: #57525a;
+  --color-muted: #6d6770;
+  --color-line: #1c1a1c3d;
+  --color-edge: #1c1a1c1a;
+  --color-accent: #ff7020;
+  --color-open: #1d6f36;
+  --color-open-dot: #2fae55;
+
+  --color-coat: #2e2831;
+  --color-rim: #8c7c87;
+  --color-fur: #1e1a20;
+  --color-marking: #e0b283;
+  --color-belly: #f0d3ae;
+  --color-lid: #8a8178;
+  --color-nose: #1b1a18;
+
+  --font-text: var(--font-literata);
+  --breakpoint-xs: 521px;
+
+  --shadow-seal: 0 0 0 1px var(--color-edge), 0 1px 2px #0000001a;
+  --shadow-card: 0 0 0 1px var(--color-edge), 0 10px 24px -8px #00000038;
+  --shadow-card-active: 0 0 0 1px var(--color-accent), 0 14px 28px -8px #0000004d;
+  --shadow-screen: 0 0 0 1px #0000001f, 0 2px 6px #0000001f, 0 10px 20px -8px #00000059;
+
+  --ease-spring: cubic-bezier(0.3, 1.8, 0.5, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-wave: cubic-bezier(0.45, 0, 0.2, 1);
+
+  --animate-beat: beat 2.6s ease-out infinite;
+  --animate-rise: rise 1.5s cubic-bezier(0.25, 0.6, 0.25, 1) both;
+  /* The page shows itself after 4s even if the script never runs. */
+  --animate-hold: hold 0s 4s both;
+
+  @keyframes beat {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-open-dot) 55%, transparent);
+    }
+    60%,
+    to {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      translate: 0 var(--rise, 8px);
+    }
+  }
+  @keyframes hold {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --col: min(100% - 48px, 600px);
+    --strip: clamp(140px, 21svh, 192px);
+    --foot: 84px;
+    color-scheme: light;
+    text-rendering: geometricPrecision;
+  }
+
+  .dark {
+    --color-paper: #0c0d16;
+    --color-card: #22232b;
+    --color-frame: #181922;
+    --color-ink: #efedf4;
+    --color-body: #aeabbb;
+    --color-muted: #8f8c9e;
+    --color-line: #efedf43d;
+    --color-edge: #efedf41a;
+    --color-open: #7fdc9a;
+    --color-coat: #2c273a;
+    --color-rim: #64547c;
+    --color-fur: #1d1a26;
+    --color-marking: #e2b98c;
+    --color-belly: #f6dcbc;
+    --color-lid: #17181c;
+    --color-nose: #7d4a38;
+    color-scheme: dark;
+  }
+
+  a {
+    @apply font-medium text-ink underline decoration-line decoration-1 underline-offset-4 transition-[text-decoration-color,color] duration-200 hover:decoration-accent;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  :focus-visible {
+    @apply rounded-[3px] outline-2 outline-offset-4 outline-accent;
+  }
+
+  ::selection {
+    @apply bg-accent/25;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+/* The middle fades out as it reaches the strip and the menu. */
+@utility fade-edges {
+  mask-image: linear-gradient(
+    transparent calc(var(--strip) - 6px),
+    #000 calc(var(--strip) + 26px),
+    #000 calc(100% - var(--foot)),
+    transparent calc(100% - var(--foot) + 26px)
+  );
+}
+
+/* Blurs in and out as the section crosses the screen. The section sets the timeline. */
+@utility cross-fade {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: cross linear both;
+      animation-timeline: --panel;
+    }
+  }
+}
+
+@keyframes cross {
+  0%,
+  20%,
+  80%,
+  100% {
+    opacity: 0;
+    filter: blur(9px);
+  }
+  48%,
+  52% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* Draws a line downwards as the section arrives. */
+@utility draw-down {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      transform-origin: top;
+      animation: draw linear both;
+      animation-timeline: --panel;
+    }
+  }
+}
+
+@keyframes draw {
+  0%,
+  25% {
+    scale: 1 0;
+  }
+  50%,
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* During the opening, the children come in one after the other. */
+@utility stagger {
+  .enter & > * {
+    animation: var(--animate-rise);
+    animation-delay: 2.05s;
+  }
+  .enter & > :nth-child(2) {
+    animation-delay: 2.2s;
+  }
+  .enter & > :nth-child(3) {
+    animation-delay: 2.45s;
+  }
+  .enter & > :nth-child(4) {
+    animation-delay: 2.75s;
+  }
+}
+
+/* A wave of color that runs through the text when `background-position` moves to the start. */
+@utility wave {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--color-ink) 0 34%,
+      #ff7020 42%,
+      #f08a94 48%,
+      #a58be0 54%,
+      var(--color-ink) 62%
+    )
+    100% 0 / 340% 100%;
+  background-clip: text;
+}
+
+/* The theme opens in a circle from its button. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: open 1.3s cubic-bezier(0.5, 0.1, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes open {
+  from {
+    clip-path: circle(0 at var(--tx) var(--ty));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx) var(--ty));
+  }
+}

@@ -1,0 +1,23 @@
+---
+import { pixelPaths, type Palette, type Rows } from '../lib/pixels';
+
+interface Props {
+  rows: Rows;
+  palette?: Palette;
+  scale?: number;
+  class?: string;
+}
+
+const { rows, palette = { X: 'currentColor' }, scale = 1.5, class: className } = Astro.props;
+const width = rows[0]?.length ?? 0;
+---
+
+<svg
+  class={className}
+  width={width * scale}
+  height={rows.length * scale}
+  viewBox={`0 0 ${width} ${rows.length}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  set:html={pixelPaths(rows, palette)}
+/>
