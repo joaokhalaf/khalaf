@@ -1,79 +1,194 @@
-import { setupCopyEmail, setupDog } from './contact';
-import { reducedMotion, type Pointer } from './dom';
-import { createFollowers } from './followers';
-import { createPrints } from './prints';
-import { createScene } from './scene';
-import { createScroller } from './scroll';
+import { createAir } from './air';
+import { Ball } from './ball';
+import { setupCopyEmail } from './contact';
+import { Dog } from './dog';
+import { clock, find, isDark, reducedMotion } from './dom';
+import { dress } from './dress';
+import { light } from './light';
+import { between } from './math';
+import { createPager } from './pager';
+import { createPainting, FLOOR } from './painting';
+import { createScreens } from './screens';
+import { Stage } from './stage';
 import { setupTheme } from './theme';
-import { createThread } from './thread';
 
-const MAX_STEP_SECONDS = 0.05;
+const MAX_STEP_SECONDS = 0.034;
+/** Seconds the city takes to grow around the dog. */
+const OPENING_SECONDS = 4.2;
+const FIRST_BALL_SECONDS = 0.6;
 
-const pointer: Pointer = { by: matchMedia('(hover: none)').matches ? 'touch' : 'mouse', x: -1, y: -1 };
-const scroller = createScroller(pointer);
-const scene = createScene();
-const thread = createThread({ onLand: scene.catchBall, onLift: scene.releaseBall });
-const prints = createPrints(pointer);
-const followers = createFollowers(pointer);
-let request = 0;
-let last = 0;
+const root = document.documentElement;
+const world = find('[data-world]');
+const pointer: { x: number | null; y: number } = { x: null, y: 0 };
 
-const settle = () => {
-  thread.finish();
-  prints.finish();
-  followers.hide();
-  scene.still();
+const painting = createPainting(find<HTMLCanvasElement>('[data-painting]'));
+const air = createAir(find<HTMLCanvasElement>('[data-air]'));
+const screens = createScreens();
+const pager = createPager(screens.dissolve);
+const stage = new Stage();
+const ball = new Ball(find('[data-ball]'), stage, () => {
+  if (reducedMotion.matches) dog.sitBeside(ball.settle());
+  else dog.chase(clock());
+});
+const dog = new Dog(find('[data-dog]'), stage, ball, pointer);
+
+/** The opening plays once per visit. A click, the wheel or a key skips it. */
+const opening = {
+  playing: root.classList.contains('wait'),
+  start: 0,
+  share: 0,
+};
+let mood = light(0, isDark());
+let worn = '';
+let shift = 0;
+let ballFallsAt = 0;
+let last = clock();
+
+const progress = () => (reducedMotion.matches ? 0 : pager.progress());
+
+const wear = () => {
+  const key = `${pager.season().toFixed(3)} ${isDark()}`;
+  if (key === worn) return;
+  worn = key;
+  mood = light(pager.season(), isDark());
+  dress(mood, isDark());
 };
 
-const frame = (now: number) => {
-  request = requestAnimationFrame(frame);
-  const time = now / 1000;
-  const dt = Math.min(MAX_STEP_SECONDS, time - last);
-  last = time;
-  scroller.frame(dt);
-  thread.frame(dt);
-  prints.frame(dt);
-  followers.frame(dt, prints.hovered());
-  scene.frame(time);
+const paint = (now: number) => {
+  wear();
+  const time = reducedMotion.matches ? 0 : now;
+  painting.draw({
+    progress: progress(),
+    mood,
+    dark: isDark(),
+    time,
+    open: opening.playing ? opening.share : 1,
+  });
 };
 
-const restart = () => {
-  cancelAnimationFrame(request);
-  thread.layout();
-  if (reducedMotion.matches) settle();
-  else request = requestAnimationFrame(frame);
+/** Moves the platforms with the scroll and returns how far the street went. */
+const measure = () => {
+  const next = painting.shift(progress());
+  const moved = next - shift;
+  shift = next;
+  stage.update(world.clientWidth, world.clientHeight - FLOOR, painting.ledges(), shift);
+  return moved;
 };
 
-addEventListener('pointermove', (event) => {
-  if (event.pointerType !== 'mouse') {
-    pointer.by = 'touch';
-    return;
+const layout = () => {
+  if (painting.resize(world.clientWidth, world.clientHeight)) {
+    air.resize(world.clientWidth, world.clientHeight, FLOOR);
   }
-  pointer.by = 'mouse';
-  pointer.x = event.clientX;
-  pointer.y = event.clientY;
-  if (!reducedMotion.matches) prints.tilt(event);
-});
-addEventListener('pointerdown', (event) => {
-  if (event.pointerType === 'touch') pointer.by = 'touch';
-});
-addEventListener('keydown', (event) => {
-  if (event.key === 'Tab') pointer.by = 'keyboard';
-});
-document.documentElement.addEventListener('pointerleave', () => {
-  pointer.x = -1;
-  pointer.y = -1;
-});
+  pager.layout();
+  screens.layout();
+  measure();
+  dog.fit();
+  ball.fit();
+  if (reducedMotion.matches && !ball.heldBy('hand')) dog.sitBeside(ball.settle());
+  paint(clock());
+};
 
-setupTheme(() => {
-  if (reducedMotion.matches) scene.still();
+const endOpening = (now: number) => {
+  opening.playing = false;
+  ballFallsAt = now + FIRST_BALL_SECONDS;
+  dog.wake(now);
+};
+
+const playOpening = (now: number) => {
+  if (!opening.start) return;
+  const share = Math.min(1, (now - opening.start) / OPENING_SECONDS);
+  opening.share = (1 - Math.cos(Math.PI * share)) / 2;
+  dog.sleepAtCenter(now, share > 0.55);
+  if (share === 1) endOpening(now);
+};
+
+const play = (dt: number, now: number) => {
+  const moved = measure();
+  if (moved) {
+    ball.ride(moved);
+    dog.ride(moved, now);
+  }
+  air.draw(dt, now, moved, { season: pager.season(), dark: isDark(), snow: mood.inks.cloudHi });
+  if (ball.state.kind === 'flying' && now > ballFallsAt) {
+    ball.fly(dt);
+    if (ball.tempting && now > ballFallsAt + FIRST_BALL_SECONDS) dog.chase(now);
+  }
+  dog.think(dt, now);
+  const paw = dog.pawPrint();
+  if (paw) air.plant(paw.x - paw.face * between(10, 20), paw.y + between(6, 18), now, pager.season(), true);
+};
+
+const frame = () => {
+  const now = clock();
+  const dt = Math.min(MAX_STEP_SECONDS, now - last);
+  last = now;
+  if (opening.playing) playOpening(now);
+  else if (reducedMotion.matches) dog.calmDown(now);
+  else play(dt, now);
+  if (!reducedMotion.matches) screens.frame(now);
+  dog.draw(now);
+  ball.draw();
+  paint(now);
+  requestAnimationFrame(frame);
+};
+
+const startOpening = () => {
+  if (opening.start) return;
+  opening.start = clock();
+  root.classList.replace('wait', 'enter');
+  setTimeout(() => root.classList.remove('enter'), 5600);
+  try {
+    sessionStorage.setItem('entered', '1');
+  } catch {
+    // Storage can be blocked. The opening then plays on every page.
+  }
+  const skip = () => {
+    if (!opening.playing) return;
+    root.classList.remove('enter');
+    endOpening(clock());
+  };
+  for (const type of ['pointerdown', 'wheel', 'keydown'])
+    addEventListener(type, skip, { passive: true, once: true });
+};
+
+let planted = { x: 0, y: 0 };
+addEventListener(
+  'pointermove',
+  ({ pointerType, clientX: x, clientY: y }) => {
+    if (pointerType !== 'mouse') return;
+    if (!reducedMotion.matches && pointer.x !== null) air.blow(x, y, x - pointer.x, y - pointer.y);
+    pointer.x = x;
+    pointer.y = y;
+    const still = reducedMotion.matches || opening.playing;
+    if (still || !air.isGrass(y) || Math.hypot(x - planted.x, y - planted.y) < 11) return;
+    planted = { x, y };
+    air.plant(x + between(-8, 8), y + between(-4, 4), clock(), pager.season());
+  },
+  { passive: true },
+);
+
+const time = find('[data-clock] time');
+const brasilia = new Intl.DateTimeFormat('pt-BR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'America/Sao_Paulo',
 });
+const tellTime = () => {
+  const hour = brasilia.format();
+  if (time.textContent !== hour) time.textContent = hour;
+};
+tellTime();
+setInterval(tellTime, 5000);
+find('[data-clock]').hidden = false;
+
+setupTheme(() => paint(clock()));
 setupCopyEmail();
-setupDog();
-
-reducedMotion.addEventListener('change', restart);
-new ResizeObserver(() => {
-  thread.layout();
-  if (reducedMotion.matches) settle();
-}).observe(document.body);
-restart();
+dog.x = world.clientWidth * (world.clientWidth < 640 ? 0.24 : 0.3);
+ball.x = world.clientWidth * 0.74;
+layout();
+new ResizeObserver(layout).observe(find('main'));
+if (opening.playing) {
+  document.fonts.ready.then(startOpening);
+  setTimeout(startOpening, 800);
+}
+requestAnimationFrame(frame);

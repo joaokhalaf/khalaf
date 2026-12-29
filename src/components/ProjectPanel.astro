@@ -1,0 +1,87 @@
+---
+import type { Copy } from '../data/copy';
+import type { Project, Shot } from '../data/projects';
+import ArrowLink from './ArrowLink.astro';
+import Seal from './Seal.astro';
+
+interface Props {
+  project: Project;
+  t: Copy;
+}
+
+/** How a row of screens is laid out. Narrow viewports fit two phones or one desktop. */
+interface Layout {
+  board: string;
+  frame: (shot: Shot, i: number) => string | undefined;
+}
+
+const DROP = 'mt-[18px]';
+const PHONE_ROW = 'max-xs:h-[clamp(150px,calc(100dvh-var(--strip)-190px),calc((100vw-58px)*0.844))]';
+
+const MIXED: Layout = {
+  board: `grid-cols-[302fr_616fr_302fr] max-xs:grid-cols-2 ${PHONE_ROW}`,
+  frame: ({ device }, i) => (device === 'desk' ? 'max-xs:hidden' : `${DROP} ${i === 0 ? 'max-xs:mt-0' : ''}`),
+};
+const PHONES: Layout = {
+  board: `grid-cols-4 max-xs:grid-cols-2 ${PHONE_ROW}`,
+  frame: (_, i) => `${i % 2 ? DROP : ''} ${i > 1 ? 'max-xs:hidden' : ''}`,
+};
+const DESKS: Layout = {
+  board: 'grid-cols-2 max-xs:grid-cols-1',
+  frame: (_, i) => (i > 0 ? `${DROP} max-xs:hidden` : undefined),
+};
+
+const { project, t } = Astro.props;
+const { id, name, href, tag, shots, backdrop } = project;
+const phones = shots.filter(({ device }) => device === 'phone').length;
+const layout = phones === 0 ? DESKS : phones === shots.length ? PHONES : MIXED;
+const phoneSize = layout === PHONES ? 'w-[78%] rounded-t-2xl' : 'w-[72%] rounded-t-[14px]';
+const Frame = href ? 'a' : 'span';
+---
+
+<h2 class="group cross-fade flex items-center text-sm/[1.7] font-semibold text-ink">
+  <Seal name={id} class="mr-2" />
+  {href ? <ArrowLink href={href}>{name}</ArrowLink> : name}
+  {tag && (
+    <span class="ml-3 rounded-full px-2 text-[0.71875rem]/5 font-normal text-muted inset-ring inset-ring-line">
+      {t.tags[tag]}
+    </span>
+  )}
+</h2>
+<div
+  class:list={[
+    'ml-[calc(50%-var(--wide)/2)] grid aspect-[2.85] max-h-[calc(100dvh-var(--strip)-170px)] min-h-28 w-(--wide) gap-3.5 [--wide:min(100vw-48px,108dvh,1120px)] max-xs:aspect-auto max-xs:max-h-none max-xs:gap-2.5',
+    layout.board,
+  ]}
+  data-backdrop={backdrop.join(' ')}
+  aria-hidden="true"
+>
+  {shots.map((shot, i) => (
+    <Frame
+      class:list={[
+        'group/frame relative block overflow-hidden rounded-[14px] bg-frame pt-5 [mask-size:96px] after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-edge max-xs:pt-3.5',
+        shot.device === 'desk' ? 'px-5' : 'max-xs:rounded-xl',
+        layout.frame(shot, i),
+      ]}
+      data-frame
+      {...(href && { href, tabindex: -1 })}
+    >
+      <canvas class="absolute inset-0 size-full pixelated" />
+      <img
+        class:list={[
+          'relative mx-auto h-auto origin-top [transform:translate3d(calc(var(--px,0)*-3px),calc(var(--py,0)*-2px),0)] shadow-screen transition-[scale] duration-600 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/frame:scale-103',
+          shot.device === 'desk'
+            ? 'w-full rounded-t-lg'
+            : `${phoneSize} max-xs:w-[78%] max-xs:rounded-t-[13px]`,
+        ]}
+        src={shot.image.src}
+        width={shot.image.width}
+        height={shot.image.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+      />
+    </Frame>
+  ))}
+</div>

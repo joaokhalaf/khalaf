@@ -1,0 +1,19 @@
+---
+import { PROFILE } from '../data/copy';
+import Seal from './Seal.astro';
+---
+
+<div class="mt-6 flex flex-wrap items-baseline gap-x-[18px] gap-y-1.5 text-[0.8125rem] max-sm:gap-x-5 max-sm:gap-y-3 max-sm:text-sm">
+  {PROFILE.accounts.map(({ label, seal, href }) => (
+    <span class="group whitespace-nowrap">
+      <Seal name={seal} />
+      <a
+        class="relative not-hover:decoration-transparent before:absolute before:-inset-y-1.5 before:-right-2 before:-left-7"
+        href={href}
+        rel="me"
+      >
+        {label}
+      </a>
+    </span>
+  ))}
+</div>

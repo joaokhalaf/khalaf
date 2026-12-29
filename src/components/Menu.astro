@@ -1,0 +1,91 @@
+---
+import { LOCALES, type Copy, type Lang, type Tab } from '../data/copy';
+import { MOON, SUN } from '../data/icons';
+import { SECTIONS } from '../data/sections';
+import Pixels from './Pixels.astro';
+
+interface Props {
+  lang: Lang;
+  t: Copy;
+}
+
+const { lang, t } = Astro.props;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const tabs = Object.entries(t.tabs) as [Tab, string][];
+const cards = SECTIONS.flatMap(({ id, project }) => {
+  const shot = project?.shots.find(({ device }) => device === 'desk') ?? project?.shots[1];
+  return shot ? [{ id, image: shot.image }] : [];
+}).map((card, i, all) => {
+  const fromCenter = i - (all.length - 1) / 2;
+  return { ...card, style: `--x: ${fromCenter * 52}px; --r: ${fromCenter * 6}deg; --d: ${i * 30}ms` };
+});
+const tool =
+  'relative grid h-[26px] min-w-[26px] place-items-center font-normal text-muted no-underline transition-colors duration-200 before:absolute before:-inset-2 hover:text-ink';
+---
+
+<nav
+  class="absolute inset-x-0 bottom-0 z-40 mx-auto flex w-(--col) items-center gap-[22px] pt-3 pb-[22px] text-[0.8125rem] max-sm:gap-4 max-[359px]:gap-2 max-[359px]:text-xs wait:animate-hold enter:animate-rise enter:[animation-delay:3s]"
+  aria-label={t.sections}
+>
+  {tabs.map(([id, name], i) => (
+    <a
+      class="relative z-1 font-normal text-muted no-underline before:absolute before:-inset-x-3 before:-inset-y-[9px] hover:text-body aria-[current]:text-ink no-js:text-ink"
+      href={`#${id}`}
+      data-tab-link={id}
+      aria-current={i === 0 ? 'true' : undefined}
+    >
+      {name.toLowerCase()}
+    </a>
+  ))}
+  <div
+    class="invisible absolute bottom-[62px] size-0 transition-[visibility] delay-300 duration-0 before:absolute before:-bottom-[30px] before:-left-[140px] before:h-10 before:w-[280px] fan-open:visible fan-open:delay-0"
+    data-fan
+    aria-hidden="true"
+  >
+    {cards.map(({ id, image, style }) => (
+      <a
+        class="absolute bottom-0 -left-9 h-[50px] w-[72px] origin-[50%_130%] translate-y-[46px] scale-40 overflow-hidden rounded-lg bg-frame px-[3px] pt-[3px] opacity-0 shadow-card transition-[translate,rotate,scale,opacity] duration-280 ease-in nth-3:z-1 hover:z-2 hover:shadow-card-active fan-open:translate-x-(--x) fan-open:translate-y-0 fan-open:rotate-(--r) fan-open:scale-100 fan-open:opacity-100 fan-open:delay-(--d) fan-open:duration-550 fan-open:ease-[cubic-bezier(0.3,1.6,0.5,1)]"
+        href={`#${id}`}
+        style={style}
+        tabindex="-1"
+      >
+        <img
+          class="size-full rounded-t-[5px] object-cover object-top"
+          src={image.src}
+          width={image.width}
+          height={image.height}
+          alt=""
+          loading="lazy"
+          draggable="false"
+        />
+      </a>
+    ))}
+  </div>
+  <i
+    class="absolute bottom-[21px] left-0 size-px origin-top-left [transform:scaleX(0)] bg-accent"
+    data-thread
+  ></i>
+  <div class="ml-auto flex items-center gap-2">
+    <a
+      class={tool}
+      href={LOCALES[other].path}
+      hreflang={LOCALES[other].hreflang}
+      lang={LOCALES[other].hreflang}
+      aria-label={t.switchLang}
+      data-language
+    >
+      {other.toUpperCase()}
+    </a>
+    <button
+      type="button"
+      class:list={[tool, 'no-js:hidden']}
+      data-theme-toggle
+      data-label-dark={t.useDark}
+      data-label-light={t.useLight}
+      aria-label={t.useDark}
+    >
+      <Pixels rows={MOON} class="dark:hidden" />
+      <Pixels rows={SUN} class="hidden dark:block" />
+    </button>
+  </div>
+</nav>

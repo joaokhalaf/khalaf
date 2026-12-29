@@ -1,11 +1,18 @@
 ---
-import preview from '../assets/metodo12p.jpeg';
-import { COMPANIES, COPY, LOCALES, PROFILE, type Lang } from '../data/copy';
-import { PROJECTS } from '../data/projects';
+import { COPY, PROFILE, type Lang } from '../data/copy';
+import { CHECK, COPY_ICON } from '../data/icons';
+import { SECTIONS } from '../data/sections';
+import { BALL, BALL_PALETTE, HEART, HEART_PALETTE } from '../data/sprites';
 import { profilePage } from '../data/structured-data';
 import Base from '../layouts/Base.astro';
+import Accounts from './Accounts.astro';
+import ArrowLink from './ArrowLink.astro';
+import Company from './Company.astro';
 import Dog from './Dog.astro';
-import ProjectCard from './ProjectCard.astro';
+import Menu from './Menu.astro';
+import Pixels from './Pixels.astro';
+import ProjectPanel from './ProjectPanel.astro';
+import Seal from './Seal.astro';
 
 interface Props {
   lang: Lang;
@@ -16,142 +23,144 @@ const { site } = Astro;
 if (!site) throw new Error('Set `site` in astro.config.mjs');
 
 const t = COPY[lang];
-const other: Lang = lang === 'pt' ? 'en' : 'pt';
-
-const SUN =
-  'M3 0h2v1h-2zM0 3h1v2h-1zM7 3h1v2h-1zM3 7h2v1h-2zM1 1h1v1h-1zM6 1h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM3 2h2v1h1v2h-1v1h-2v-1h-1v-2h1z';
-const MOON = 'M3 0h2v1h-1v1h-1v2h1v1h2v-1h1v-1h1v2h-1v2h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z';
-
-const BURST = [
-  [76, 8],
-  [71, 29],
-  [45, 47],
-  [3, 58],
-  [-49, 58],
-  [-66, 29],
-  [-93, 13],
-  [-104, -11],
-  [-93, -38],
-  [-38, -39],
-  [-2, -50],
-  [43, -50],
-  [87, -39],
-  [77, -10],
+const jobs = [
+  { which: 'current', when: t.now },
+  { which: 'previous', when: t.before },
 ] as const;
 ---
 
-<Base lang={lang} title={t.title} description={t.description}>
+<Base lang={lang} title={t.title} description={t.description} intro>
   <script
     slot="head"
     is:inline
     type="application/ld+json"
     set:html={JSON.stringify(profilePage(lang, site)).replaceAll('<', '\\u003c')}
   />
-
-  <svg class="yarn" aria-hidden="true">
-    <path data-yarn fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"></path>
-    <g data-ball>
-      <g data-ball-spin>
-        <path
-          d="M-2 -5.5H2V-4.5H4V-3.5H5V-2H5.5V2H5V3.5H4V4.5H2V5.5H-2V4.5H-4V3.5H-5V2H-5.5V-2H-5V-3.5H-4V-4.5H-2Z"
-          fill="#ff7020"></path>
-        <path
-          d="M-3 -3h1v1h1v1h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1zM0 -4h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1zM-4 0h1v1h1v1h1v1h1v1h-1v-1h-1v-1h-1v-1h-1z"
-          fill="#a83f05"></path>
-      </g>
-    </g>
-  </svg>
-
-  <div class="sheet" data-sheet>
-    <div class="column" data-column>
-      <div class="controls">
-        <button
-          type="button"
-          class="control"
-          data-theme-toggle
-          data-label-dark={t.useDark}
-          data-label-light={t.useLight}
-          aria-label={t.useDark}
-        >
-          <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
-            <path class="sun" d={SUN} fill="currentColor"></path>
-            <path class="moon" d={MOON} fill="currentColor"></path>
-          </svg>
-        </button>
-        <a
-          class="control lang"
-          href={LOCALES[other].path}
-          hreflang={LOCALES[other].hreflang}
-          aria-label={`PT / EN: ${t.switchLang}`}
-        >
-          <span class:list={{ off: lang !== 'pt' }}>PT</span>
-          <span class="off">/</span>
-          <span class:list={{ off: lang !== 'en' }}>EN</span>
-        </a>
-      </div>
-
-      <main>
-        <header class="intro" data-intro>
-          <button type="button" class="dog" data-dog aria-label={t.petDog}><Dog /></button>
-          <h1>{PROFILE.name}</h1>
-          <p class="enter">{t.lead}</p>
-          <p class="enter jobs">
-            {t.currentJob}{' '}
-            <a class="company" data-preview href={COMPANIES.current.href}>{COMPANIES.current.name}</a>.{' '}
-            {t.previousJob}{' '}
-            <a class="company" href={COMPANIES.previous.href}>{COMPANIES.previous.name}</a>.
-          </p>
-          <div class="enter actions">
-            <a class="cta" href="#contato">{t.talk}</a>
-            <span class="available">{t.available}</span>
-          </div>
-        </header>
-
-        <section>
-          <h2>{t.projects}</h2>
-          {PROJECTS.map((project) => <ProjectCard project={project} lang={lang} t={t} />)}
-        </section>
-
-        <section class="contact" id="contato" tabindex="-1">
-          <h2 data-contact-title>{t.contact}</h2>
-          <button
-            type="button"
-            class="row"
-            data-copy={PROFILE.email}
-            data-label-copied={t.copied}
-            data-label-failed={t.copyFailed}
-          >
-            <span data-copy-label>{t.copyEmail}</span>
-            <span class="dots" aria-hidden="true"></span>
-            <span class="value">
-              {PROFILE.email}
-              <span class="burst" aria-hidden="true">
-                {BURST.map(([x, y]) => <i style={`--x: ${x}px; --y: ${y}px`} />)}
-              </span>
-            </span>
-          </button>
-          <span class="sr" aria-live="polite" data-copy-status></span>
-          {
-            PROFILE.accounts.map(({ label, handle, href }) => (
-              <a class="row" href={href} rel="me">
-                {label}
-                <span class="dots" aria-hidden="true" />
-                <span class="value">{handle}</span>
-              </a>
-            ))
-          }
-        </section>
-      </main>
+  <header class="pointer-events-none absolute inset-x-0 top-0 z-30 h-(--strip)" data-world>
+    <canvas class="absolute top-0 left-0 pixelated" data-painting aria-hidden="true"></canvas>
+    <div class="absolute inset-0 [--rise:0px] wait:animate-hold enter:animate-rise enter:[animation-duration:1s] no-js:hidden">
+      <button
+        type="button"
+        class="pointer-events-auto absolute top-0 left-0 -mt-[26px] -ml-[26px] h-[26px] w-[52px] touch-none select-none [-webkit-touch-callout:none] before:absolute before:-inset-x-1.5 before:-top-3 before:-bottom-2"
+        data-dog
+        aria-label={t.petDog}
+      >
+        <Dog />
+      </button>
+      <button
+        type="button"
+        class="pointer-events-auto absolute top-0 left-0 -mt-[5px] -ml-[5px] size-2.5 cursor-grab touch-none select-none [-webkit-touch-callout:none] before:absolute before:-inset-3.5 before:rounded-full active:cursor-grabbing"
+        data-ball
+        aria-label={t.throwBall}
+      >
+        <Pixels rows={BALL} palette={BALL_PALETTE} scale={1} />
+      </button>
+      <template data-heart>
+        <i class="absolute top-0 left-0 -mt-1 -ml-1">
+          <Pixels rows={HEART} palette={HEART_PALETTE} scale={1} />
+        </i>
+      </template>
     </div>
-  </div>
+    <canvas
+      class="absolute top-0 pixelated transition-opacity duration-2000 wait:opacity-0 enter:opacity-0"
+      data-air
+      aria-hidden="true"
+    ></canvas>
+  </header>
 
-  <footer class="scene" data-scene aria-hidden="true"><canvas></canvas></footer>
+  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges [scrollbar-width:none] wait:animate-hold">
+    {SECTIONS.map(({ id, tab, season, project }) => (
+      <section
+        class="relative flex min-h-full snap-start snap-always flex-col justify-center pt-[calc(var(--strip)+26px)] pb-(--foot) [view-timeline:--panel_block]"
+        id={id}
+        data-tab={tab}
+        data-season={season}
+        aria-label={project?.name ?? t.tabs[tab]}
+      >
+        <div class:list={['stagger mx-auto w-(--col)', project ? 'flex flex-col gap-5' : 'cross-fade']}>
+          {tab === 'inicio' && (
+            <>
+              <div class="flex items-center gap-3">
+                <h1 class="text-sm/6 font-semibold text-ink">{PROFILE.name}</h1>
+                <a
+                  class="relative inline-flex items-center gap-1.5 rounded-full bg-open-dot/13 pr-[9px] pl-2 text-xs/[22px] font-medium text-open no-underline transition-colors duration-200 before:size-1.5 before:rounded-full before:bg-open-dot after:absolute after:-inset-x-2 after:-inset-y-[9px] hover:bg-open-dot/22 motion-safe:before:animate-beat"
+                  href="#contato"
+                >
+                  {t.open}
+                </a>
+              </div>
+              <p class="mt-[3px] text-[0.8125rem]/[1.7] text-muted tabular-nums">
+                <Seal name="pin" class="-top-[1.5px] mr-1.5 ml-0.5" />
+                {t.place}
+                <span data-clock hidden>
+                  {' · '}
+                  <time />
+                </span>
+              </p>
+              <p class="mt-[30px]">
+                {t.roleAt} <Company which="current" inline />. {t.pitch}
+              </p>
+              <Accounts />
+            </>
+          )}
+          {tab === 'trabalho' && (
+            <>
+              <ul class="grid gap-y-3.5">
+                {jobs.map(({ which, when }) => (
+                  <li class="flex justify-between gap-5">
+                    <Company which={which} />
+                    <span class="text-[0.8125rem]/[1.7] text-muted">{when}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="mt-[29px] text-[0.8125rem]/[1.7] font-medium">
+                <ArrowLink href={PROFILE.linkedin}>{t.more}</ArrowLink>
+              </p>
+            </>
+          )}
+          {project && <ProjectPanel project={project} t={t} />}
+          {tab === 'contato' && (
+            <>
+              <h2 class="text-sm/[1.65] text-muted">{t.contact}</h2>
+              <p class="mt-1">
+                <button
+                  type="button"
+                  class="group/mail relative inline-flex items-center gap-3 text-sm/[1.7] font-medium text-ink underline decoration-line decoration-1 underline-offset-5 transition-[text-decoration-color] duration-200 before:absolute before:-inset-x-2.5 before:-inset-y-2 hover:decoration-accent"
+                  title={t.copyEmail}
+                  data-copy={PROFILE.email}
+                  data-copied={t.copied}
+                >
+                  <span class="grid *:col-start-1 *:row-start-1 *:justify-self-start *:whitespace-nowrap">
+                    <span
+                      class="transition-[clip-path] duration-350 ease-wave [clip-path:inset(-4px_0_-8px_0)] group-data-done/mail:duration-600 group-data-done/mail:[clip-path:inset(-4px_0_-8px_100%)]"
+                      data-copy-value
+                    >
+                      {PROFILE.email}
+                    </span>
+                    <span
+                      class="w-full wave text-left transition-[clip-path] duration-350 ease-wave [clip-path:inset(-4px_100%_-8px_0)] group-data-done/mail:bg-left group-data-done/mail:transition-[clip-path,background-position] group-data-done/mail:duration-[600ms,1100ms] group-data-done/mail:[clip-path:inset(-4px_0_-8px_0)]"
+                      aria-hidden="true"
+                    >
+                      {t.copied}
+                    </span>
+                  </span>
+                  <Pixels
+                    rows={COPY_ICON}
+                    class="shrink-0 text-muted transition-colors duration-200 group-hover/mail:text-accent group-data-done/mail:hidden"
+                  />
+                  <Pixels rows={CHECK} class="hidden shrink-0 text-accent group-data-done/mail:block" />
+                </button>
+              </p>
+              <Accounts />
+            </>
+          )}
+        </div>
+      </section>
+    ))}
+  </main>
 
-  <span class="pill" data-pill aria-hidden="true"><b></b><span></span></span>
-  <span class="preview" data-preview-card aria-hidden="true">
-    <img src={preview.src} alt="" width={preview.width} height={preview.height} loading="lazy" decoding="async" />
-  </span>
-  <canvas class="wipe" data-wipe aria-hidden="true"></canvas>
+  <Menu lang={lang} t={t} />
+  <span class="sr-only" role="status" data-status></span>
 </Base>
 
 <script>

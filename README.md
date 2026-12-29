@@ -1,6 +1,6 @@
 # joaokhalaf.dev
 
-Portfólio em português (`/`) e inglês (`/en`), feito com [Astro](https://astro.build) e servido como site estático na Cloudflare.
+Portfólio em português (`/`) e inglês (`/en`), feito com [Astro](https://astro.build) e [Tailwind CSS](https://tailwindcss.com) e servido como site estático na Cloudflare.
 
 ```bash
 pnpm install
@@ -14,4 +14,8 @@ pnpm run deploy # build e publicação (precisa de `wrangler login`)
 
 - Textos: `src/data/copy.ts`
 - Projetos: `src/data/projects.ts`
+- Seções e a estação de cada uma: `src/data/sections.ts`
+- Cores e animações do Tailwind: `src/styles/global.css`
+- Cidade, em WebGL: `src/scripts/painting.ts` pinta as camadas de `src/scripts/scenery/` com a luz de `src/scripts/light.ts`
+- Cachorro e bolinha: `src/scripts/dog.ts` e `src/scripts/ball.ts`
 - Decisões de design: `DESIGN.md`

@@ -6,69 +6,93 @@ export const LOCALES: Record<Lang, { path: string; hreflang: string; og: string 
   en: { path: '/en', hreflang: 'en', og: 'en_US' },
 };
 
+const LINKEDIN = 'https://www.linkedin.com/in/joaokhalaf/';
+
 export const PROFILE = {
   name: 'João Khalaf',
   email: 'joaokhalaf.dev@gmail.com',
   accounts: [
-    { label: 'GitHub', handle: '@joaokhalaf', href: 'https://github.com/joaokhalaf' },
-    { label: 'LinkedIn', handle: 'joaokhalaf', href: 'https://www.linkedin.com/in/joaokhalaf/' },
-    { label: 'X', handle: '@kh4lf_', href: 'https://x.com/kh4lf_' },
+    { label: 'GitHub', seal: 'github', href: 'https://github.com/joaokhalaf' },
+    { label: 'LinkedIn', seal: 'linkedin', href: LINKEDIN },
+    { label: 'X', seal: 'x', href: 'https://x.com/kh4lf_' },
   ],
+  linkedin: LINKEDIN,
   twitter: '@kh4lf_',
-  skills: ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'Docker', 'Redis', 'PHP', 'Python', 'CI/CD'],
+  skills: [
+    'TypeScript',
+    'React',
+    'Next.js',
+    'Node.js',
+    'PostgreSQL',
+    'Docker',
+    'Redis',
+    'PHP',
+    'Python',
+    'CI/CD',
+  ],
 } as const;
 
 export const COMPANIES = {
-  current: { name: 'Método 12P', href: 'https://metodo12p.com.br/' },
-  previous: { name: 'Fitofórmula', href: 'https://www.linkedin.com/company/fitoformula/' },
+  current: { name: 'Método 12P', seal: 'metodo12p', href: 'https://metodo12p.com.br/' },
+  previous: {
+    name: 'Fitofórmula',
+    seal: 'fitoformula',
+    href: 'https://www.linkedin.com/company/fitoformula/',
+  },
 } as const;
 
 const pt = {
   title: 'João Khalaf | Desenvolvedor full-stack',
   description:
-    'Desenvolvedor full-stack no Brasil. Construo produtos web de ponta a ponta, da interface à infraestrutura. Aberto a vagas e freelas.',
+    'Desenvolvedor full-stack na Método 12P. Faço sites e apps do começo ao fim. Aberto a freelas.',
   role: 'Desenvolvedor full-stack',
-  lead: 'Desenvolvedor full-stack. Construo produtos web de ponta a ponta, da interface à infraestrutura.',
-  currentJob: 'Hoje trabalho na',
-  previousJob: 'Antes, passei pela',
-  talk: 'Falar comigo',
-  available: 'Aberto a vagas e freelas',
-  projects: 'Projetos',
-  contact: 'Tem uma vaga ou um projeto?',
+  roleAt: 'Desenvolvedor full-stack na',
+  pitch: 'Faço sites e apps do começo ao fim.',
+  place: 'Brasil',
+  open: 'Aberto a freelas',
+  now: 'hoje',
+  before: 'antes',
+  more: 'Mais no LinkedIn',
+  contact: 'Entre em contato',
   copyEmail: 'Copiar e-mail',
   copied: 'E-mail copiado',
-  copyFailed: 'Não deu para copiar. Selecione o e-mail ao lado.',
+  tags: { 'open-source': 'open source', fork: 'fork open source' },
+  sections: 'Seções',
+  tabs: { inicio: 'Início', trabalho: 'Trabalho', projetos: 'Projetos', contato: 'Contato' },
   petDog: 'Fazer carinho no cachorro',
+  throwBall: 'Jogar a bolinha',
   useDark: 'Usar tema escuro',
   useLight: 'Usar tema claro',
-  switchLang: 'Switch to English',
-  reps: 'repetições',
-  sets: 'Séries',
+  switchLang: 'EN: switch to English',
 };
 
 export type Copy = typeof pt;
+export type Tab = keyof Copy['tabs'];
+export type Tag = keyof Copy['tags'];
 
 const en: Copy = {
   title: 'João Khalaf | Full-stack developer',
   description:
-    'Full-stack developer in Brazil. I build web products end to end, from the interface to the infrastructure. Open to jobs and freelance.',
+    'Full-stack developer at Método 12P. I build sites and apps from start to finish. Open to freelance.',
   role: 'Full-stack developer',
-  lead: 'Full-stack developer. I build web products end to end, from the interface to the infrastructure.',
-  currentJob: 'I currently work at',
-  previousJob: 'Before that, I was at',
-  talk: 'Get in touch',
-  available: 'Open to jobs and freelance',
-  projects: 'Projects',
-  contact: 'Have a role or a project?',
+  roleAt: 'Full-stack developer at',
+  pitch: 'I build sites and apps from start to finish.',
+  place: 'Brazil',
+  open: 'Open to freelance',
+  now: 'now',
+  before: 'before',
+  more: 'More on LinkedIn',
+  contact: 'Get in touch',
   copyEmail: 'Copy email',
   copied: 'Email copied',
-  copyFailed: 'Could not copy. Select the email next to this.',
+  tags: { 'open-source': 'open source', fork: 'open source fork' },
+  sections: 'Sections',
+  tabs: { inicio: 'Intro', trabalho: 'Work', projetos: 'Projects', contato: 'Contact' },
   petDog: 'Pet the dog',
+  throwBall: 'Throw the ball',
   useDark: 'Use dark theme',
   useLight: 'Use light theme',
-  switchLang: 'Mudar para português',
-  reps: 'reps',
-  sets: 'Sets',
+  switchLang: 'PT: mudar para português',
 };
 
 export const COPY: Record<Lang, Copy> = { pt, en };

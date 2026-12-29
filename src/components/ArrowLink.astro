@@ -1,0 +1,21 @@
+---
+import { ARROW } from '../data/icons';
+import Pixels from './Pixels.astro';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a
+  class="group/arrow relative inline-flex items-center gap-[7px] font-[inherit] no-underline before:absolute before:-inset-2.5"
+  href={href}
+>
+  <slot />
+  <Pixels
+    rows={ARROW}
+    class="text-accent transition-transform duration-250 ease-spring group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5"
+  />
+</a>

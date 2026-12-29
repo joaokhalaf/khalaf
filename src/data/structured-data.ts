@@ -21,7 +21,7 @@ export function profilePage(lang: Lang, site: URL) {
       url: site.href,
       email: `mailto:${PROFILE.email}`,
       jobTitle: t.role,
-      description: t.lead,
+      description: `${t.roleAt} ${COMPANIES.current.name}. ${t.pitch}`,
       worksFor: { '@type': 'Organization', name: COMPANIES.current.name, url: COMPANIES.current.href },
       knowsAbout: PROFILE.skills,
       knowsLanguage: ['pt-BR', 'en'],
@@ -31,8 +31,7 @@ export function profilePage(lang: Lang, site: URL) {
       '@type': 'SoftwareApplication',
       name: project.name,
       description: project.summary[lang],
-      applicationCategory: 'WebApplication',
-      ...(project.links.length > 0 && { sameAs: project.links.map((link) => link.href) }),
+      ...(project.href && { sameAs: project.href }),
       [project.relation]: { '@id': personId },
     })),
   };
