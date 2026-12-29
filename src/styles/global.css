@@ -49,6 +49,7 @@
   --shadow-screen: 0 0 0 1px #0000001f, 0 2px 6px #0000001f, 0 10px 20px -8px #00000059;
 
   --ease-spring: cubic-bezier(0.3, 1.8, 0.5, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-wave: cubic-bezier(0.45, 0, 0.2, 1);
 
   --animate-beat: beat 2.6s ease-out infinite;

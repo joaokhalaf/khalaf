@@ -19,7 +19,7 @@ const cards = SECTIONS.flatMap(({ id, project }) => {
 }).map((card, i, all) => {
   const fromCenter = i - (all.length - 1) / 2;
   const arc = `--x: ${fromCenter * 108}px; --y: ${fromCenter ** 2 * 4}px; --r: ${fromCenter * 3}deg`;
-  return { ...card, style: `${arc}; --d: ${60 + i * 30}ms` };
+  return { ...card, style: `${arc}; --d: ${80 + i * 50}ms` };
 });
 const tool =
   'relative grid h-[26px] min-w-[26px] place-items-center font-normal text-muted no-underline transition-colors duration-200 before:absolute before:-inset-2 hover:text-ink';
@@ -40,20 +40,20 @@ const tool =
     </a>
   ))}
   <div
-    class="invisible absolute inset-x-0 bottom-[50px] h-[160px] transition-[visibility] delay-300 duration-0 fan-open:visible fan-open:delay-0"
+    class="invisible absolute inset-x-0 bottom-[50px] h-[160px] transition-[visibility] delay-400 duration-0 fan-open:visible fan-open:delay-0"
     data-fan
     aria-hidden="true"
   >
     {cards.map(({ id, image, name, seal, style }) => (
       <a
-        class="group absolute bottom-9 left-1/2 -ml-[84px] h-[105px] w-[168px] translate-x-(--tab) translate-y-20 scale-25 opacity-0 transition-[translate,rotate,scale,opacity] duration-280 ease-in hover:z-1 fan-open:translate-x-(--x) fan-open:translate-y-(--y) fan-open:rotate-(--r) fan-open:scale-100 fan-open:opacity-100 fan-open:delay-(--d) fan-open:duration-500 fan-open:ease-[cubic-bezier(0.2,1.25,0.35,1)]"
+        class="group absolute bottom-9 left-1/2 -ml-[84px] h-[105px] w-[168px] translate-x-[calc(var(--x)*0.8)] translate-y-12 scale-90 opacity-0 transition-[translate,rotate,scale,opacity] duration-400 ease-glide will-change-[translate,rotate,scale] hover:z-1 fan-open:translate-x-(--x) fan-open:translate-y-(--y) fan-open:rotate-(--r) fan-open:scale-100 fan-open:opacity-100 fan-open:delay-(--d) fan-open:duration-[1000ms,1000ms,1000ms,600ms]"
         href={`#${id}`}
         style={style}
         tabindex="-1"
       >
-        <span class="relative block size-full transition-[translate,rotate,scale] duration-300 ease-[cubic-bezier(0.2,1.25,0.35,1)] group-hover:-translate-y-2 group-hover:scale-108 group-hover:-rotate-(--r) [a:has(~a:hover)>&]:-translate-x-5 [a:hover~a>&]:translate-x-5">
+        <span class="relative block size-full transition-[translate,rotate,scale] duration-600 ease-glide group-hover:-translate-y-2 group-hover:scale-106 group-hover:-rotate-(--r) [a:has(~a:hover)>&]:-translate-x-5 [a:hover~a>&]:translate-x-5">
           <img
-            class="size-full rounded-xl border-3 border-frame bg-frame object-cover object-top shadow-card transition-shadow duration-300 group-hover:shadow-card-active"
+            class="size-full rounded-xl border-3 border-frame bg-frame object-cover object-top shadow-card transition-shadow duration-600 group-hover:shadow-card-active"
             src={image.src}
             width={image.width}
             height={image.height}
@@ -61,7 +61,7 @@ const tool =
             loading="lazy"
             draggable="false"
           />
-          <span class="absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 translate-y-1.5 items-center text-xs/5 font-medium whitespace-nowrap text-ink opacity-0 transition-[translate,opacity] duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+          <span class="absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 translate-y-1.5 items-center text-xs/5 font-medium whitespace-nowrap text-ink opacity-0 transition-[translate,opacity] duration-500 ease-glide group-hover:translate-y-0 group-hover:opacity-100">
             <Seal name={seal} class="mr-1.5 size-3.5" />
             {name}
           </span>

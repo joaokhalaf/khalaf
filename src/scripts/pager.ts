@@ -25,7 +25,6 @@ interface Stop {
 export function createPager(onSlide: (section: HTMLElement, offset: number) => void) {
   const rail = find('main');
   const thread = find('[data-thread]');
-  const fan = find('[data-fan]');
   const language = find<HTMLAnchorElement>('[data-language]');
   const stops = [...rail.querySelectorAll<HTMLElement>('section')].map((section): Stop => ({
     section,
@@ -166,8 +165,6 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
     rail.scrollTo({ top: stop(active).section.offsetTop, behavior: 'instant' });
     mark();
     slide();
-    const projects = find('[data-tab-link="projetos"]');
-    fan.style.setProperty('--tab', `${projects.offsetLeft + (projects.offsetWidth - fan.offsetWidth) / 2}px`);
   };
   document.fonts.ready.then(layout);
 
