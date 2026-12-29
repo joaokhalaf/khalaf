@@ -67,21 +67,34 @@ const Frame = href ? 'a' : 'span';
       {...(href && { href, tabindex: -1 })}
     >
       <canvas class="absolute inset-0 size-full pixelated" />
-      <img
+      <span
         class:list={[
-          'relative mx-auto h-auto origin-top [transform:translate3d(calc(var(--px,0)*-3px),calc(var(--py,0)*-2px),0)] shadow-screen transition-[scale] duration-600 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/frame:scale-103',
+          'relative mx-auto block origin-top [transform:translate3d(calc(var(--px,0)*-3px),calc(var(--py,0)*-2px),0)] overflow-hidden shadow-screen transition-[scale] duration-600 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/frame:scale-103',
           shot.device === 'desk'
             ? 'w-full rounded-t-lg'
             : `${phoneSize} max-xs:w-[78%] max-xs:rounded-t-[13px]`,
         ]}
-        src={shot.image.src}
-        width={shot.image.width}
-        height={shot.image.height}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
+      >
+        <img
+          class="block h-auto w-full"
+          src={shot.image.src}
+          width={shot.image.width}
+          height={shot.image.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+        />
+        <video
+          class="absolute inset-0 size-full object-cover"
+          data-clip={shot.clip}
+          preload="none"
+          muted
+          loop
+          playsinline
+          disablepictureinpicture
+        ></video>
+      </span>
     </Frame>
   ))}
 </div>

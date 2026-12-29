@@ -1,3 +1,4 @@
+import { createClip, type Clip } from './clip';
 import { hexToRgb, type Rgb } from './color';
 import { context2d, find, reducedMotion } from './dom';
 import { clamp, lerp } from './math';
@@ -24,6 +25,7 @@ const MASK_CELL = 4;
 interface Backdrop {
   frame: HTMLElement;
   context: CanvasRenderingContext2D;
+  clip: Clip;
   inks: readonly Rgb[];
   seed: number;
   /** Mask it wears now, to touch the page only when it changes. */
@@ -87,6 +89,7 @@ export function createScreens() {
   const masks = buildMasks();
   const tilt = { x: 0, y: 0, toX: 0, toY: 0 };
   let painted = 0;
+  let playing: readonly Backdrop[] = [];
 
   const backdrops = new Map<HTMLElement, Backdrop[]>();
   for (const board of rail.querySelectorAll<HTMLElement>('[data-backdrop]')) {
@@ -97,10 +100,20 @@ export function createScreens() {
       seed: i * 1.7,
       step: MASK_STEPS,
       context: context2d(find('canvas', frame)),
+      clip: createClip(find<HTMLVideoElement>('video', frame)),
     }));
     const section = board.closest('section');
     if (section) backdrops.set(section, frames);
   }
+
+  /** Only the section on screen moves, and only the frames that the viewport shows. */
+  const play = (next: readonly Backdrop[]) => {
+    for (const backdrop of playing) if (!next.includes(backdrop)) backdrop.clip.pause();
+    for (const backdrop of next) if (!playing.includes(backdrop)) backdrop.clip.play();
+    playing = next;
+  };
+  const visible = (frames: readonly Backdrop[]) => frames.filter(({ frame }) => frame.offsetWidth > 0);
+  reducedMotion.addEventListener('change', () => play([]));
 
   addEventListener(
     'pointermove',
@@ -144,13 +157,14 @@ export function createScreens() {
       tilt.x += (tilt.toX - tilt.x) * FOLLOW;
       tilt.y += (tilt.toY - tilt.y) * FOLLOW;
       const shown = rail.children[Math.round(rail.scrollTop / rail.clientHeight)];
-      const frames = shown instanceof HTMLElement ? backdrops.get(shown) : undefined;
-      if (!frames) return;
+      const frames = visible((shown instanceof HTMLElement && backdrops.get(shown)) || []);
+      if (frames.length !== playing.length || frames.some((frame, i) => frame !== playing[i])) play(frames);
+      if (frames.length === 0) return;
       rail.style.setProperty('--px', tilt.x.toFixed(3));
       rail.style.setProperty('--py', tilt.y.toFixed(3));
       if (now - painted < REPAINT_SECONDS) return;
       painted = now;
-      for (const backdrop of frames) if (backdrop.frame.offsetWidth > 0) paint(backdrop, now);
+      for (const backdrop of frames) paint(backdrop, now);
     },
   };
 }
