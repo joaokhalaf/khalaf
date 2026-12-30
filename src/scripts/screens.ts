@@ -30,6 +30,8 @@ interface Backdrop {
   seed: number;
   /** Mask it wears now, to touch the page only when it changes. */
   step: number;
+  /** Resized while out of sight. The paint waits until the section comes near. */
+  stale: boolean;
 }
 
 function paint({ context, inks, seed }: Backdrop, time: number) {
@@ -99,6 +101,7 @@ export function createScreens() {
       inks,
       seed: i * 1.7,
       step: MASK_STEPS,
+      stale: false,
       context: context2d(find('canvas', frame)),
       clip: createClip(find<HTMLVideoElement>('video', frame)),
     }));
@@ -137,13 +140,20 @@ export function createScreens() {
         if (width === context.canvas.width && height === context.canvas.height) continue;
         context.canvas.width = width;
         context.canvas.height = height;
-        paint(backdrop, 0);
+        backdrop.stale = true;
       }
     },
     /** `offset` is how far the section is from the center, from -1 to 1. The side it leaves by goes first. */
     dissolve(section: HTMLElement, offset: number) {
       const frames = backdrops.get(section);
-      if (!frames || reducedMotion.matches) return;
+      if (!frames) return;
+      if (Math.abs(offset) < 1) {
+        for (const backdrop of frames.filter(({ stale }) => stale)) {
+          backdrop.stale = false;
+          paint(backdrop, 0);
+        }
+      }
+      if (reducedMotion.matches) return;
       frames.forEach((backdrop, i) => {
         const order = i / Math.max(1, frames.length - 1);
         const delay = 0.04 + 0.2 * (offset > 0 ? order : 1 - order);

@@ -65,7 +65,7 @@ const t = COPY[lang];
     ></canvas>
   </header>
 
-  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges transition-opacity duration-600 [scrollbar-width:none] wait:animate-hold fan-open:opacity-15">
+  <main class="absolute inset-0 snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-none fade-edges transition-opacity duration-600 [scrollbar-width:none] fan-open:opacity-15">
     {SECTIONS.map(({ id, tab, season, project }) => (
       <section
         class="relative flex min-h-full snap-start snap-always flex-col justify-center pt-[calc(var(--strip)+26px)] pb-(--foot) [view-timeline:--panel_block]"
@@ -74,7 +74,7 @@ const t = COPY[lang];
         data-season={season}
         aria-label={project?.name ?? t.tabs[tab]}
       >
-        <div class:list={['stagger mx-auto w-(--col)', project ? 'flex flex-col gap-5' : 'cross-fade']}>
+        <div class:list={['mx-auto w-(--col)', project ? 'flex flex-col gap-5' : 'cross-fade']}>
           {tab === 'inicio' && (
             <>
               <div class="flex items-center gap-3">

@@ -16,6 +16,6 @@ pnpm run deploy # build e publicação (precisa de `wrangler login`)
 - Projetos: `src/data/projects.ts`
 - Seções e a estação de cada uma: `src/data/sections.ts`
 - Cores e animações do Tailwind: `src/styles/global.css`
-- Cidade, em WebGL: `src/scripts/painting.ts` pinta as camadas de `src/scripts/scenery/` com a luz de `src/scripts/light.ts`
+- Cidade, em WebGL: `src/scripts/scenery/` desenha e pinta as camadas num Web Worker, com a luz de `src/scripts/light.ts`; `src/scripts/painting.ts` manda as ordens a partir da página
 - Cachorro e bolinha: `src/scripts/dog.ts` e `src/scripts/ball.ts`
 - Decisões de design: `DESIGN.md`
