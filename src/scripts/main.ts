@@ -4,6 +4,7 @@ import { setupCopyEmail } from './contact';
 import { Dog } from './dog';
 import { clock, find, isDark, reducedMotion } from './dom';
 import { dress } from './dress';
+import { setupLanguage } from './language';
 import { light } from './light';
 import { between } from './math';
 import { createPager } from './pager';
@@ -181,7 +182,11 @@ tellTime();
 setInterval(tellTime, 5000);
 find('[data-clock]').hidden = false;
 
-setupTheme(() => paint(clock()));
+const theme = setupTheme(() => paint(clock()));
+setupLanguage(() => {
+  theme.describe();
+  layout();
+});
 setupCopyEmail();
 dog.x = world.clientWidth * (world.clientWidth < 640 ? 0.24 : 0.3);
 ball.x = world.clientWidth * 0.74;
