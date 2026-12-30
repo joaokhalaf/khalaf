@@ -206,22 +206,6 @@
 }
 
 /* During the opening, the children come in one after the other. */
-@utility stagger {
-  .enter & > * {
-    animation: var(--animate-rise);
-    animation-delay: 2.05s;
-  }
-  .enter & > :nth-child(2) {
-    animation-delay: 2.2s;
-  }
-  .enter & > :nth-child(3) {
-    animation-delay: 2.45s;
-  }
-  .enter & > :nth-child(4) {
-    animation-delay: 2.75s;
-  }
-}
-
 /* A wave of color that runs through the text when `background-position` moves to the start. */
 @utility wave {
   color: transparent;

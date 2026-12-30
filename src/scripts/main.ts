@@ -22,7 +22,10 @@ const root = document.documentElement;
 const world = find('[data-world]');
 const pointer: { x: number | null; y: number } = { x: null, y: 0 };
 
-const painting = createPainting(find<HTMLCanvasElement>('[data-painting]'));
+const painting = createPainting(find<HTMLCanvasElement>('[data-painting]'), () => {
+  measure();
+  if (reducedMotion.matches && !ball.heldBy('hand')) dog.sitBeside(ball.settle());
+});
 const air = createAir(find<HTMLCanvasElement>('[data-air]'));
 const screens = createScreens();
 const pager = createPager(screens.dissolve);
@@ -80,8 +83,9 @@ const layout = () => {
   if (painting.resize(world.clientWidth, world.clientHeight)) {
     air.resize(world.clientWidth, world.clientHeight, FLOOR);
   }
-  pager.layout();
+  // The pager paints the backdrops near the screen, so they need their size first.
   screens.layout();
+  pager.layout();
   measure();
   dog.fit();
   ball.fit();
@@ -193,7 +197,7 @@ ball.x = world.clientWidth * 0.74;
 layout();
 new ResizeObserver(layout).observe(find('main'));
 if (opening.playing) {
-  document.fonts.ready.then(startOpening);
-  setTimeout(startOpening, 800);
+  Promise.all([document.fonts.ready, painting.started]).then(startOpening);
+  setTimeout(startOpening, 3000);
 }
 requestAnimationFrame(frame);

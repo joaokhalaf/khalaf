@@ -37,6 +37,8 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
 
   let active = Math.max(0, indexOf(location.hash));
   let season = 0;
+  /** Share of the page already scrolled. Kept, because reading it on every frame forces a layout. */
+  let progress = 0;
 
   /** Scroll position counted in sections: 1.5 is halfway between the second and the third. */
   const position = () => {
@@ -67,6 +69,7 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
 
   const slide = () => {
     const at = position();
+    progress = clamp(rail.scrollTop / Math.max(1, rail.scrollHeight - rail.clientHeight));
     const from = stop(Math.floor(at));
     const to = stop(Math.floor(at) + 1);
     const share = at % 1;
@@ -169,7 +172,7 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
   return {
     layout,
     season: () => season,
-    progress: () => clamp(rail.scrollTop / Math.max(1, rail.scrollHeight - rail.clientHeight)),
+    progress: () => progress,
   };
 }
 

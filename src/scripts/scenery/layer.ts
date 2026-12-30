@@ -121,20 +121,41 @@ export function puff(
   const y0 = Math.min(...discs.map(([, y, r]) => y - r * 1.3));
   const y1 = Math.max(...discs.map(([, y, r]) => y + r * 1.3));
 
-  for (let y = Math.floor(y0); y <= y1; y++) {
-    for (let x = Math.floor(x0); x <= x1; x++) {
-      const edge = 1 + (noise(x / 3.1, y / 3.1) - 0.5) * roughness + (hash(x, y) - 0.5) * roughness * 0.5;
-      let light = -Infinity;
-      for (const [cx, cy, r] of discs) {
+  const left = Math.floor(x0);
+  const bottom = Math.floor(y0);
+  const width = Math.floor(x1) - left + 1;
+  const height = Math.floor(y1) - bottom + 1;
+  const edges = new Float64Array(width * height);
+  const lights = new Float64Array(width * height).fill(-Infinity);
+  const reach = Math.sqrt(1 + roughness * 0.75);
+
+  // Disc by disc, because most dots of a large cloud are far from most of its discs.
+  for (const [cx, cy, r] of discs) {
+    const lastRow = Math.min(height - 1, Math.floor(cy + r * reach) - bottom);
+    const lastColumn = Math.min(width - 1, Math.floor(cx + r * reach) - left);
+    for (let row = Math.max(0, Math.ceil(cy - r * reach) - bottom); row <= lastRow; row++) {
+      const y = row + bottom;
+      const dy = (y - cy) / r;
+      for (let column = Math.max(0, Math.ceil(cx - r * reach) - left); column <= lastColumn; column++) {
+        const x = column + left;
         const dx = (x - cx) / r;
-        const dy = (y - cy) / r;
         const distance = dx * dx + dy * dy;
-        if (distance < edge) light = Math.max(light, dy * 0.62 - dx * 0.34 - distance * 0.12);
+        if (distance >= reach * reach) continue;
+        const i = row * width + column;
+        // Zero is a dot not measured yet: the edge of a disc is never that close to its center.
+        const edge = (edges[i] ||=
+          1 + (noise(x / 3.1, y / 3.1) - 0.5) * roughness + (hash(x, y) - 0.5) * roughness * 0.5);
+        if (distance < edge) lights[i] = Math.max(lights[i] ?? -Infinity, dy * 0.62 - dx * 0.34 - distance * 0.12);
       }
-      if (light === -Infinity) continue;
-      const clump = noise(x / 4.3 + 40, y / 4.3);
-      const shade = 0.5 + light * 0.55 + (clump - 0.5) * grain + (hash(x + 7, y) - 0.5) * grain * 0.5;
-      layer.dot(x, y, material, shade, clamp(noise(x / 6 + 9, y / 6) * 0.75 + hash(y, x) * 0.25) * 255);
     }
   }
+
+  lights.forEach((light, i) => {
+    if (light === -Infinity) return;
+    const x = (i % width) + left;
+    const y = Math.floor(i / width) + bottom;
+    const clump = noise(x / 4.3 + 40, y / 4.3);
+    const shade = 0.5 + light * 0.55 + (clump - 0.5) * grain + (hash(x + 7, y) - 0.5) * grain * 0.5;
+    layer.dot(x, y, material, shade, clamp(noise(x / 6 + 9, y / 6) * 0.75 + hash(y, x) * 0.25) * 255);
+  });
 }
