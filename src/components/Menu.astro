@@ -1,17 +1,15 @@
 ---
-import { LOCALES, type Copy, type Lang, type Tab } from '../data/copy';
+import type { Copy, Tab } from '../data/copy';
 import { MOON, SUN } from '../data/icons';
 import { SECTIONS } from '../data/sections';
 import Pixels from './Pixels.astro';
 import Seal from './Seal.astro';
 
 interface Props {
-  lang: Lang;
   t: Copy;
 }
 
-const { lang, t } = Astro.props;
-const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const { t } = Astro.props;
 const tabs = Object.entries(t.tabs) as [Tab, string][];
 const cards = SECTIONS.flatMap(({ id, project }) => {
   const shot = project?.shots.find(({ device }) => device === 'desk') ?? project?.shots[1];
@@ -21,8 +19,6 @@ const cards = SECTIONS.flatMap(({ id, project }) => {
   const arc = `--x: ${fromCenter * 108}px; --y: ${fromCenter ** 2 * 4}px; --r: ${fromCenter * 3}deg`;
   return { ...card, style: `${arc}; --d: ${80 + i * 50}ms` };
 });
-const tool =
-  'relative grid h-[26px] min-w-[26px] place-items-center font-normal text-muted no-underline transition-colors duration-200 before:absolute before:-inset-2 hover:text-ink';
 ---
 
 <nav
@@ -73,27 +69,15 @@ const tool =
     class="absolute bottom-[21px] left-0 size-px origin-top-left [transform:scaleX(0)] bg-accent"
     data-thread
   ></i>
-  <div class="ml-auto flex items-center gap-2">
-    <a
-      class={tool}
-      href={LOCALES[other].path}
-      hreflang={LOCALES[other].hreflang}
-      lang={LOCALES[other].hreflang}
-      aria-label={t.switchLang}
-      data-language
-    >
-      {other.toUpperCase()}
-    </a>
-    <button
-      type="button"
-      class:list={[tool, 'no-js:hidden']}
-      data-theme-toggle
-      data-label-dark={t.useDark}
-      data-label-light={t.useLight}
-      aria-label={t.useDark}
-    >
-      <Pixels rows={MOON} class="dark:hidden" />
-      <Pixels rows={SUN} class="hidden dark:block" />
-    </button>
-  </div>
+  <button
+    type="button"
+    class="relative ml-auto grid h-[26px] min-w-[26px] place-items-center text-muted transition-colors duration-200 before:absolute before:-inset-2 hover:text-ink no-js:hidden"
+    data-theme-toggle
+    data-label-dark={t.useDark}
+    data-label-light={t.useLight}
+    aria-label={t.useDark}
+  >
+    <Pixels rows={MOON} class="dark:hidden" />
+    <Pixels rows={SUN} class="hidden dark:block" />
+  </button>
 </nav>

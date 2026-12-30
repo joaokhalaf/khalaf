@@ -1,22 +1,5 @@
 ---
-import Dog from '../components/Dog.astro';
-import Base from '../layouts/Base.astro';
+import NotFound from '../components/NotFound.astro';
 ---
 
-<Base lang="pt" title="404 | João Khalaf" indexable={false}>
-  <main class="fixed inset-0 mx-auto flex w-(--col) flex-col justify-center">
-    <span class="relative mb-3.5 block h-[26px] w-[52px]">
-      <Dog only="awake" />
-    </span>
-    <h1 class="text-sm/6 font-semibold text-ink">404</h1>
-    <p>
-      Esta página não existe. <span lang="en">This page does not exist.</span>
-    </p>
-    <p class="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[0.8125rem]">
-      <a href="/">Ir para o início</a>
-      <a href="/en" lang="en" hreflang="en">
-        Go to the home page
-      </a>
-    </p>
-  </main>
-</Base>
+<NotFound lang="pt" />

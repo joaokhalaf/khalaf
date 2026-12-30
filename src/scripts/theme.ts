@@ -36,4 +36,6 @@ export function setupTheme(onChange: () => void) {
     root.style.setProperty('--ty', `${y + height / 2}px`);
     document.startViewTransition(toggle);
   });
+
+  return { describe };
 }

@@ -1,6 +1,6 @@
 # joaokhalaf.dev
 
-Portfólio em português (`/`) e inglês (`/en`), feito com [Astro](https://astro.build) e [Tailwind CSS](https://tailwindcss.com) e servido como site estático na Cloudflare.
+Portfólio em português (`/`) e inglês (`/en`), feito com [Astro](https://astro.build) e [Tailwind CSS](https://tailwindcss.com) e servido na Cloudflare. O idioma segue o navegador de quem visita: `src/worker.ts` lê o `Accept-Language` e entrega a página certa. O `pnpm dev` não roda o Worker; use `pnpm build` e `pnpm preview` para testar isso.
 
 ```bash
 pnpm install
