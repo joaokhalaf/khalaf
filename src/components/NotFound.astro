@@ -1,0 +1,25 @@
+---
+import { COPY, LOCALES, type Lang } from '../data/copy';
+import Base from '../layouts/Base.astro';
+import Dog from './Dog.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = COPY[lang];
+---
+
+<Base lang={lang} title="404 | João Khalaf" indexable={false}>
+  <main class="fixed inset-0 mx-auto flex w-(--col) flex-col justify-center">
+    <span class="relative mb-3.5 block h-[26px] w-[52px]">
+      <Dog only="awake" />
+    </span>
+    <h1 class="text-sm/6 font-semibold text-ink">404</h1>
+    <p>{t.notFound}</p>
+    <p class="mt-6 text-[0.8125rem]">
+      <a href={LOCALES[lang].path}>{t.goHome}</a>
+    </p>
+  </main>
+</Base>

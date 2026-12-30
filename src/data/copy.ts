@@ -52,7 +52,8 @@ const pt = {
   throwBall: 'Jogar a bolinha',
   useDark: 'Usar tema escuro',
   useLight: 'Usar tema claro',
-  switchLang: 'EN: switch to English',
+  notFound: 'Esta página não existe.',
+  goHome: 'Ir para o início',
 };
 
 export type Copy = typeof pt;
@@ -79,7 +80,8 @@ const en: Copy = {
   throwBall: 'Throw the ball',
   useDark: 'Use dark theme',
   useLight: 'Use light theme',
-  switchLang: 'PT: mudar para português',
+  notFound: 'This page does not exist.',
+  goHome: 'Go to the home page',
 };
 
 export const COPY: Record<Lang, Copy> = { pt, en };

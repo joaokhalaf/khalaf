@@ -25,7 +25,6 @@ interface Stop {
 export function createPager(onSlide: (section: HTMLElement, offset: number) => void) {
   const rail = find('main');
   const thread = find('[data-thread]');
-  const language = find<HTMLAnchorElement>('[data-language]');
   const stops = [...rail.querySelectorAll<HTMLElement>('section')].map((section): Stop => ({
     section,
     link: find<HTMLAnchorElement>(`[data-tab-link="${section.dataset['tab'] ?? ''}"]`),
@@ -64,7 +63,6 @@ export function createPager(onSlide: (section: HTMLElement, offset: number) => v
       if (link === current.link) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    language.hash = active === 0 ? '' : current.section.id;
   };
 
   const slide = () => {

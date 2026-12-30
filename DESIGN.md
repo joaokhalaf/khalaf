@@ -6,7 +6,7 @@
 Site pessoal para mostrar o trabalho e atrair freelas. Clientes, tech leads e recrutadores precisam entender rápido o que ele faz, ver projetos pessoais e entrar em contato. Trabalho atual: Método 12P. A Fitofórmula aparece como experiência anterior. Apresentação: desenvolvedor full-stack, sem foco em frontend. Formação: Fatec Rubens Lara, Sistemas para Internet.
 
 ## Audience and voice
-Brasil e exterior, em português e inglês, com troca de idioma. Primeira pessoa, frases curtas (assumed).
+Brasil e exterior, em português e inglês, no idioma do navegador, sem seletor. Primeira pessoa, frases curtas (assumed).
 
 ## Mood
 Words: preciso e técnico, calmo e editorial, ousado e expressivo. Never like: terminal falso, landing de SaaS, template de dev.
@@ -88,6 +88,7 @@ Celular e computador, WCAG AA, `prefers-reduced-motion` respeitado (assumed). Te
 - 2026-12-29 — Trabalho vira linha do tempo com função, período e uma frase por emprego, e a Fatec volta ao site — pedido do dono; substitui "a faculdade não aparece" e o trabalho só com as empresas. Datas e funções vêm do currículo; a Fitofórmula junta estágio e cargo num item só (assumed).
 - 2026-12-29 — Leque de projetos maior — pedido do dono ("bem pequeno"). Escolhas (assumed): cartões de 168px em arco na largura da coluna; o cartão sob o mouse sobe e mostra o nome, os vizinhos abrem espaço e o conteúdo atrás se apaga.
 - 2026-12-29 — Telas dos projetos em vídeo — pedido do dono ("está muito parado só com fotos"). Escolhas (assumed): cada moldura toca uma gravação muda do produto em uso, em loop, passando por várias telas; só tocam as da seção aberta; a foto é o primeiro quadro e fica sozinha com movimento reduzido ou sem JS. O Periodic Gym foi gravado com dados de exemplo e o Jaca com um agente de demonstração.
+- 2026-12-30 — Sai o seletor EN/PT do menu e da página 404: o site segue o idioma do navegador — pedido do dono. Escolhas (assumed): quem não usa português nem inglês vê inglês; `/` e `/en` continuam existindo para os buscadores.
 
 ## Open questions
 - Periodic Gym: falta o link público do app.
